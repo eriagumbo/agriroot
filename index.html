@@ -806,7 +806,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-icon { position: relative; width: var(--tap); height: var(--tap); border: 0; background: none; color: #fff; border-radius: var(--r-pill); display: grid; place-items: center; flex: none; }
       .x-icon:hover { background: rgb(255 255 255 / 0.14); }
       .x-icon svg { width: 22px; height: 22px; }
-      .x-count { position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); background: #ffd54f; color: #1d1d1f; font: var(--type-tag); display: grid; place-items: center; }
+      .x-count { position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); background: var(--fill-system-red); color: #fff; font: var(--type-tag); display: grid; place-items: center; }
       .x-farm { flex: 1; min-width: 0; }
       .x-farm select { width: 100%; min-height: var(--tap); border: 1px solid rgb(255 255 255 / 0.35); background: var(--x-green-deep); color: #fff; border-radius: var(--r-pill); padding: 0 12px; font: var(--type-label); }
       .x-role { font: var(--type-tag); color: #fff; background: var(--x-green-deep); border: 1px solid rgb(255 255 255 / 0.35); border-radius: var(--r-pill); padding: 4px 10px; white-space: nowrap; }
@@ -860,6 +860,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-bars__track { height: 14px; background: var(--fill-tertiary); border-radius: var(--r-pill); overflow: hidden; }
       .x-bars__fill { height: 100%; background: var(--x-green); border-radius: var(--r-pill); }
       .x-bars__row b { text-align: right; font-weight: var(--weight-medium); }
+      .x-bars--wide .x-bars__row { grid-template-columns: 104px 1fr 64px; }
+      .x-stat b.x-neg { color: var(--fill-system-red); }
+      .x-warn { background: var(--x-red-soft); border-color: transparent; }
+      .x-warn .x-card__title { color: var(--fill-system-red); }
+      .x-qty { font: var(--type-heading); }
+      .x-qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .x-qa .x-btn { padding: 0 8px; }
+      .x-attn { border-color: var(--fill-system-red); }
 
       /* buttons */
       .x-btn { min-height: var(--tap); border: 0; border-radius: var(--r-pill); background: var(--x-green); color: #fff !important; padding: 0 18px; font: var(--type-label) !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1136,11 +1144,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
     <script>
       (function () {
         /* ---------- helpers ---------- */
-        var TODAY = "2026-11-10";
         var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+        /* today is the device's real date; sample data was written for BASE and is moved to stay relative to today */
+        var TODAY = ymd(new Date());
+        var BASE = "2026-11-10";
         function D(s) { return new Date(s + "T00:00:00"); }
         function days(a, b) { return Math.round((D(b) - D(a)) / 864e5); }
-        function addDays(s, n) { var d = D(s); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+        function addDays(s, n) { var d = D(s); d.setDate(d.getDate() + n); return ymd(d); }
         function fmt(s) { if (!s) return "—"; var d = D(s); return d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear(); }
         function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
         function usd(n) { return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -1189,7 +1200,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "c3", name: "Tomatoes", variety: "Star 9037", field: "Garden", size: 0.5, planted: "2026-09-28", stage: "Growing",
                 inputs: [{ type: "Fertiliser", date: "2026-10-15", product: "Calcium nitrate", amount: "25 kg" }],
                 pests: [{ date: "2026-10-30", problem: "Early blight", treatment: "Sprayed copper fungicide" }],
-                harvest: { exp: "2026-11-25", expQty: "12 tonnes", act: "" } },
+                harvest: { exp: "2026-11-22", expQty: "12 tonnes", act: "" } },
               { id: "c4", name: "Sugar beans", variety: "", field: "Field C", size: 1, planted: "2026-11-02", stage: "Planted",
                 inputs: [{ type: "Fertiliser", date: "2026-11-02", product: "Compound L", amount: "300 kg" }],
                 pests: [], harvest: { exp: "2027-02-10", expQty: "1.5 tonnes", act: "" } }
@@ -1198,7 +1209,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "b1", no: "B-001", type: "Broilers", breed: "Cobb 500", start: 500, intro: "2026-10-14",
                 feeding: [{ feed: "Broiler starter crumbs", times: "06:00, 12:00, 17:00" }],
                 vacc: [{ date: "2026-10-21", vaccine: "Newcastle", done: true }, { date: "2026-11-12", vaccine: "Gumboro", done: false }],
-                deaths: [{ date: "2026-10-18", n: 6, cause: "Cold night" }, { date: "2026-11-02", n: 4, cause: "Unknown" }], sales: [] },
+                deaths: [{ date: "2026-10-18", n: 6, cause: "Cold night" }, { date: "2026-11-09", n: 4, cause: "Unknown" }], sales: [] },
               { id: "b2", no: "B-002", type: "Layers", breed: "Hy-Line Brown", start: 300, intro: "2026-06-01",
                 feeding: [{ feed: "Layers mash", times: "07:00, 15:00" }],
                 vacc: [{ date: "2026-06-02", vaccine: "Marek's", done: true }, { date: "2026-07-15", vaccine: "Fowl pox", done: true }, { date: "2026-11-20", vaccine: "Newcastle booster", done: false }],
@@ -1213,14 +1224,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 feeding: [{ date: "2026-10-01", text: "Grazing plus 2 kg dairy meal each day" }],
                 health: [{ date: "2026-09-15", text: "Lumpy skin vaccine" }, { date: "2026-10-30", text: "Vet visit, Dr Moyo: healthy" }],
                 illness: [{ date: "2026-08-02", text: "Tick fever, treated with Berenil" }],
-                breeding: [{ date: "2026-07-10", text: "AI with Brahman semen, calf due 17 Apr 2027" }],
+                breeding: [{ date: "2026-07-10", text: "AI with Brahman semen, calf due {2027-04-17}" }],
                 sales: [{ date: "2026-10-01", text: "Moved to North paddock" }] }),
               animal("a2", "C-021", "Cattle", "Mashona", "Male", "2021-11-02", { health: [{ date: "2026-09-15", text: "Lumpy skin vaccine" }] }),
               animal("a3", "C-030", "Cattle", "Tuli", "Female", "2023-05-08", { breeding: [{ date: "2026-09-20", text: "Served by C-021" }] }),
               animal("a4", "G-003", "Goat", "Boer", "Female", "2024-01-15", { breeding: [{ date: "2026-10-05", text: "Gave birth to 2 kids" }] }),
               animal("a5", "G-008", "Goat", "Boer", "Male", "2024-07-01", { sales: [{ date: "2026-11-04", text: "Moved to goat pen 2" }] }),
               animal("a6", "G-011", "Goat", "Matabele", "Female", "2025-03-12", { illness: [{ date: "2026-10-22", text: "Foot rot, foot bath and spray" }] }),
-              animal("a7", "P-007", "Pig", "Large White", "Female", "2025-02-20", { breeding: [{ date: "2026-09-01", text: "Served, piglets due 24 Dec 2026" }] }),
+              animal("a7", "P-007", "Pig", "Large White", "Female", "2025-02-20", { breeding: [{ date: "2026-09-01", text: "Served, piglets due {2026-12-24}" }] }),
               animal("a8", "P-012", "Pig", "Landrace", "Male", "2025-06-01", { feeding: [{ date: "2026-10-01", text: "Pig grower meal, 2.5 kg a day" }] })
             ],
             reminders: [
@@ -1233,13 +1244,44 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "r7", title: "Clean drinkers", type: "Feeding", date: "2026-11-05", link: "B-003", done: true }
             ],
             activity: [
+              { text: "Deaths: 4 birds in B-001", date: "2026-11-09" },
               { text: "Pest record: Fall armyworm on Maize", date: "2026-11-07" },
               { text: "Animal moved: G-008 to goat pen 2", date: "2026-11-04" },
               { text: "Chemical: Atrazine on Maize", date: "2026-11-03" },
-              { text: "Deaths: 4 birds in B-001", date: "2026-11-02" },
+
               { text: "Sale: 5 birds from B-003", date: "2026-11-01" }
             ],
-            workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "Tendai Moyo", role: "Manager", user: "tendai", phone: "+263 77 234 5678" }, { name: "Kuda Ncube", role: "Manager", phone: "+263 78 456 7890" }, { name: "Farai Chikore", role: "Worker", user: "farai", phone: "+263 71 345 6789" }, { name: "Rudo Sibanda", role: "Worker", phone: "+263 77 567 8901" }]
+            workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "Tendai Moyo", role: "Manager", user: "tendai", phone: "+263 77 234 5678" }, { name: "Kuda Ncube", role: "Manager", phone: "+263 78 456 7890" }, { name: "Farai Chikore", role: "Worker", user: "farai", phone: "+263 71 345 6789" }, { name: "Rudo Sibanda", role: "Worker", phone: "+263 77 567 8901" }],
+            tasks: [
+              { id: "t1", title: "Clean chicken house", to: "Farai Chikore", due: "2026-11-10", pri: "Normal", note: "Batch B-001 house, change the bedding", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
+              { id: "t2", title: "Feed layers and collect eggs", to: "Farai Chikore", due: "2026-11-10", pri: "High", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
+              { id: "t3", title: "Spray tomatoes for blight", to: "Farai Chikore", due: "2026-11-08", pri: "High", note: "Use copper fungicide", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-06" },
+              { id: "t4", title: "Fix goat pen fence", to: "Rudo Sibanda", due: "2026-11-07", pri: "Normal", note: "Pen 2, west side", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-05" },
+              { id: "t5", title: "Weed sugar beans", to: "Rudo Sibanda", due: "2026-11-13", pri: "Low", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
+              { id: "t6", title: "Wash drinkers", to: "Rudo Sibanda", due: "2026-11-09", pri: "Normal", note: "Batch B-003", done: true, doneOn: "2026-11-09", by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" },
+              { id: "t7", title: "Count bags in the feed store", to: "Farai Chikore", due: "2026-11-12", pri: "Low", note: "", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-09" }
+            ],
+            income: [
+              { id: "i1", date: "2026-11-08", what: "Eggs, 300 trays to OK Supermarket", src: "Egg sale", amount: 1350 },
+              { id: "i2", date: "2026-11-05", what: "Weaner piglets, 6", src: "Animal sale", amount: 480 },
+              { id: "i3", date: "2026-11-03", what: "Maize from last season, 2 tonnes", src: "Crop sale", amount: 620 }
+            ],
+            expenses: [
+              { id: "e1", date: "2026-11-09", cat: "Feed", what: "Broiler starter feed, 13 bags", amount: 520 },
+              { id: "e2", date: "2026-11-07", cat: "Wages", what: "Casual workers, 2 weeks", amount: 300 },
+              { id: "e3", date: "2026-11-06", cat: "Fertiliser", what: "Ammonium nitrate, 8 bags", amount: 310 },
+              { id: "e4", date: "2026-11-04", cat: "Chemicals", what: "Ampligo for armyworm", amount: 95 },
+              { id: "e5", date: "2026-11-04", cat: "Fuel", what: "Diesel, 60 litres", amount: 90 },
+              { id: "e6", date: "2026-11-02", cat: "Vet & medicine", what: "Gumboro vaccine and vitamins", amount: 85 }
+            ],
+            stock: [
+              { id: "s1", name: "Broiler starter feed", type: "Feed", qty: 25, unit: "bags", min: 10 },
+              { id: "s2", name: "Layer mash", type: "Feed", qty: 6, unit: "bags", min: 10 },
+              { id: "s3", name: "Compound D fertiliser", type: "Fertiliser", qty: 40, unit: "bags", min: 15 },
+              { id: "s4", name: "Newcastle vaccine", type: "Medicine", qty: 3, unit: "units", min: 8 },
+              { id: "s5", name: "Diesel", type: "Fuel", qty: 20, unit: "litres", min: 30 },
+              { id: "s6", name: "Maize seed", type: "Seeds", qty: 12, unit: "bags", min: 5 }
+            ]
           },
           demo2: {
             name: "Demo Farm 2",
@@ -1265,9 +1307,35 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "r10", title: "Dip cattle", type: "Vet visit", date: "2026-11-09", link: "C-101", done: false }
             ],
             activity: [{ text: "Health: C-101 dipped", date: "2026-10-10" }],
-            workers: [{ name: "Mary Dube", role: "Owner" }, { name: "John", role: "Worker" }]
+            workers: [{ name: "Mary Dube", role: "Owner" }, { name: "John", role: "Worker" }],
+            tasks: [{ id: "t9", title: "Dip cattle", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Mary Dube", byRole: "Owner", added: "2026-11-08" }],
+            income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270 }],
+            expenses: [{ id: "e9", date: "2026-11-03", cat: "Feed", what: "Layer mash, 5 bags", amount: 160 }],
+            stock: [{ id: "s9", name: "Layer mash", type: "Feed", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Chemicals", qty: 2, unit: "litres", min: 1 }]
           }
         };
+        /* move every sample date by the days between BASE and today */
+        var SHIFT = days(BASE, TODAY);
+        function shiftAll(o) {
+          Object.keys(o).forEach(function (k) {
+            var v = o[k];
+            if (typeof v === "string") {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = addDays(v, SHIFT);
+              else if (v.indexOf("{") >= 0) o[k] = v.replace(/\{(\d{4}-\d{2}-\d{2})\}/g, function (m, d) { return fmt(addDays(d, SHIFT)); });
+            } else if (v && typeof v === "object") shiftAll(v);
+          });
+        }
+        shiftAll(DATA);
+        /* keep sample money in the current month */
+        (function () {
+          var first = TODAY.slice(0, 8) + "01";
+          function clamp(r) { if (r.date < first) r.date = first; }
+          Object.keys(DATA).forEach(function (k) {
+            var f = DATA[k];
+            f.income.forEach(clamp); f.expenses.forEach(clamp);
+            f.batches.forEach(function (b) { b.sales.forEach(clamp); });
+          });
+        })();
         /* who added each sample record */
         var PEOPLE = { janhi: [["Tapiwa Janhi", "Owner"], ["Tendai Moyo", "Manager"], ["Farai Chikore", "Worker"]], demo2: [["Mary Dube", "Owner"], ["John", "Worker"]] };
         Object.keys(DATA).forEach(function (k) {
@@ -1276,13 +1344,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           function each(arr, d) { arr.forEach(function (r) { tag(r, d || r.date); }); }
           f.crops.forEach(function (c) { tag(c, c.planted); each(c.inputs); each(c.pests); tag(c.harvest, c.planted); });
           f.batches.forEach(function (b) { tag(b, b.intro); each(b.feeding, b.intro); each(b.vacc); each(b.deaths); each(b.sales); });
-          f.animals.forEach(function (a) { tag(a, "2026-06-01"); Object.keys(a.rec).forEach(function (r) { each(a.rec[r]); }); });
+          f.animals.forEach(function (a) { tag(a, addDays("2026-06-01", SHIFT)); Object.keys(a.rec).forEach(function (r) { each(a.rec[r]); }); });
           f.reminders.forEach(function (r) { tag(r, addDays(r.date, -7)); });
+          each(f.income); each(f.expenses); each(f.stock, addDays("2026-11-01", SHIFT));
           i = p.length - 1; each(f.activity);
         });
 
         /* ---------- state ---------- */
-        var S = { slide: 0, howto: false, in: false, screen: "welcome", acct: null, role: "Owner", user: "", farm: "janhi", online: true, tab: "home", view: { name: "home" }, stack: [], q: "", animalType: "All" };
+        var S = { slide: 0, howto: false, in: false, screen: "welcome", acct: null, role: "Owner", user: "", farm: "janhi", online: true, tab: "home", view: { name: "home" }, stack: [], q: "", animalType: "All", taskF: "All" };
+        var READ = {};
 
         /* ---------- accounts, kept in memory for this session ---------- */
         var ACCOUNTS = [
@@ -1329,6 +1399,29 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           return '<span class="x-badge ' + cls + '">' + esc(s) + "</span>";
         }
         function dueSoon() { var end = addDays(TODAY, 7); return F().reminders.filter(function (r) { return !r.done && r.date <= end; }); }
+        /* ---------- money and stock ---------- */
+        var EXP_CATS = ["Feed", "Fertiliser", "Seeds", "Chemicals", "Vet & medicine", "Wages", "Transport", "Fuel", "Other"];
+        var INC_SRC = ["Crop sale", "Egg sale", "Animal sale", "Milk sale", "Other"];
+        var STOCK_TYPES = ["Feed", "Fertiliser", "Seeds", "Chemicals", "Medicine", "Fuel", "Equipment", "Packaging"];
+        var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        function thisMonth(d) { return String(d || "").slice(0, 7) === TODAY.slice(0, 7); }
+        function monthName() { var d = D(TODAY); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+        function byDate(a, b) { return a.date < b.date ? 1 : -1; }
+        /* income this month: entries added by hand, plus poultry sales */
+        function incomeRows() {
+          var f = F(), rows = f.income.filter(function (r) { return thisMonth(r.date); }).slice();
+          f.batches.forEach(function (b) { b.sales.forEach(function (s) { if (thisMonth(s.date)) rows.push({ date: s.date, what: s.n + " birds from " + b.no, src: "Poultry sale", amount: s.price, by: s.by, added: s.added, _p: s._p }); }); });
+          return rows.sort(byDate);
+        }
+        function expenseRows() { return F().expenses.filter(function (r) { return thisMonth(r.date); }).sort(byDate); }
+        function isLow(s) { return Number(s.qty) <= Number(s.min); }
+        function lowStock() { return F().stock.filter(isLow); }
+        function usd0(n) { n = Math.round(Number(n) || 0); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US"); }
+        function qtyTxt(n, unit) { return num(Math.round(Number(n) * 100) / 100) + " " + unit; }
+        function lowCard() {
+          var n = lowStock().length; if (!n) return "";
+          return '<button class="x-card x-warn" onclick="AR.go(\'inventory\')"><span class="x-card__title">⚠️ ' + n + (n === 1 ? " item" : " items") + ' low on stock</span><span class="x-meta">' + esc(lowStock().map(function (s) { return s.name; }).join(", ")) + " · Tap to open Inventory</span></button>";
+        }
 
         /* ---------- small builders ---------- */
         var TABS = [["home", "🏠", "Home"], ["crops", "🌱", "Crops"], ["poultry", "🐔", "Poultry"], ["livestock", "🐄", "Livestock"], ["more", "☰", "More"]];
@@ -1340,11 +1433,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function li(main, meta, side, o, sideCls) {
           return '<li><div class="x-list__main"><span>' + main + "</span>" + (meta ? '<span class="x-meta">' + meta + "</span>" : "") + syncMark(o) + "</div>" + (side ? '<span class="x-list__side' + (sideCls ? " " + sideCls : "") + '">' + side + "</span>" : "") + "</li>";
         }
-        function bars(rows, label) {
+        function bars(rows, label, show) {
           if (!rows.length) return '<p class="x-empty">No data yet.</p>';
           var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-          return '<div class="x-card"><div class="x-bars" role="img" aria-label="' + esc(label) + '">' + rows.map(function (r) {
-            return '<div class="x-bars__row"><span>' + esc(r[0]) + '</span><div class="x-bars__track"><div class="x-bars__fill" style="width:' + (r[1] / max) * 100 + '%"></div></div><b>' + num(r[1]) + "</b></div>";
+          return '<div class="x-card"><div class="x-bars' + (show ? " x-bars--wide" : "") + '" role="img" aria-label="' + esc(label) + '">' + rows.map(function (r) {
+            return '<div class="x-bars__row"><span>' + esc(r[0]) + '</span><div class="x-bars__track"><div class="x-bars__fill" style="width:' + (r[1] / max) * 100 + '%"></div></div><b>' + (show ? show(r[1]) : num(r[1])) + "</b></div>";
           }).join("") + "</div></div>";
         }
         function remRow(r, check) {
@@ -1358,8 +1451,71 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function find(arr, id) { return arr.filter(function (x) { return x.id === id; })[0]; }
         function gone() { return '<p class="x-empty">This item is not on this farm.</p>'; }
 
+        /* ---------- tasks, alerts and notifications ---------- */
+        var PRI = ["High", "Normal", "Low"];
+        function tasks() { return F().tasks || (F().tasks = []); }
+        function tStatus(t) { return t.done ? "Done" : t.due < TODAY ? "Overdue" : "To do"; }
+        function overdue() { return tasks().filter(function (t) { return tStatus(t) === "Overdue"; }); }
+        function priChip(p) { return '<span class="x-badge ' + ({ High: "x-badge--red", Normal: "x-badge--amber" }[p] || "") + '">' + esc(p) + "</span>"; }
+        function byDue(a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : PRI.indexOf(a.pri) - PRI.indexOf(b.pri); }
+        function taskRow(t, who) {
+          var st = tStatus(t), late = st === "Overdue";
+          var can = S.role !== "Worker" || t.to === S.user;
+          var box = can ? '<input type="checkbox" class="x-check" aria-label="Mark done: ' + esc(t.title) + '"' + (t.done ? " checked" : "") + ' onchange="AR.taskDone(' + q(t.id) + ')">' : "";
+          var meta = [who ? "For " + esc(t.to) : "", t.note ? esc(t.note) : ""].filter(Boolean).join(" · ");
+          return "<li>" + box + '<div class="x-list__main"><span class="' + (t.done ? "x-done" : "") + '">' + esc(t.title) + "</span>" + (meta ? '<span class="x-meta">' + meta + "</span>" : "") +
+            '<span class="x-row">' + priChip(t.pri) + "</span>" + (t.by ? '<span class="x-meta">Assigned by ' + esc(t.by) + " · " + fmt(t.added) + "</span>" : "") + (t._p ? '<span class="x-sync">' + ICON.cloud + "Waiting to sync</span>" : "") + '</div><span class="x-list__side' + (late ? " x-late" : "") + '">' + (late ? "<b>Overdue</b><br>" : t.done ? "Done<br>" : "Due<br>") + fmt(t.due) + "</span></li>";
+        }
+        function deathsMonth() { return F().batches.reduce(function (n, b) { return n + sum(b.deaths.filter(function (d) { return thisMonth(d.date); }), "n"); }, 0); }
+        function cropAlerts() {
+          return F().crops.filter(function (c) {
+            if (c.stage === "Harvested") return false;
+            var pest = c.pests.some(function (p) { return days(p.date, TODAY) <= 14; });
+            var h = c.harvest && c.harvest.exp && !c.harvest.act && days(TODAY, c.harvest.exp) <= 14;
+            return pest || h;
+          });
+        }
+        function attention() {
+          var od = overdue().length, dm = deathsMonth(), low = lowStock().length, cr = cropAlerts();
+          function row(icon, label, meta, n, act) {
+            return '<li><button onclick="' + act + '"><span aria-hidden="true">' + icon + '</span><span class="x-list__main"><span>' + label + "</span>" + (meta ? '<span class="x-meta">' + esc(meta) + "</span>" : "") + '</span><span class="x-badge ' + (n ? "x-badge--red" : "x-badge--green") + '">' + n + "</span></button></li>";
+          }
+          var any = od || dm || low || cr.length;
+          return h2("Needs attention") + '<ul class="x-list x-menu' + (any ? " x-attn" : "") + '">' +
+            row("⏰", "Overdue tasks", od ? overdue().map(function (t) { return t.to.split(" ")[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") : "All on time", od, "AR.openTasks('Overdue')") +
+            row("🐔", "Bird deaths this month", dm ? "Tap to see batches" : "No deaths", dm, "AR.tab('poultry')") +
+            row("📦", "Low stock", low ? lowStock().map(function (s) { return s.name; }).join(", ") : "All stocked", low, "AR.go('inventory')") +
+            row("🌱", "Crops needing attention", cr.length ? cr.map(function (c) { return c.name; }).join(", ") + " · pest or harvest soon" : "All fine", cr.length, "AR.tab('crops')") +
+            "</ul>";
+        }
+        function quick(items) {
+          return h2("Quick add") + '<div class="x-qa">' + items.map(function (x) { return '<button class="x-btn x-btn--ghost" onclick="' + x[1] + '">' + x[0] + "</button>"; }).join("") + "</div>";
+        }
+        function notes() {
+          var out = [], me = S.user, boss = S.role !== "Worker";
+          tasks().filter(function (t) { return !t.done; }).sort(byDue).forEach(function (t) {
+            var late = tStatus(t) === "Overdue";
+            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + t.by + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.tab('home')" });
+            else if (boss && late) out.push({ id: "o:" + t.id, icon: "⏰", text: "Overdue: " + t.title, meta: t.to + " · Due " + fmt(t.due), late: true, act: "AR.openTasks('Overdue')" });
+          });
+          lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name, meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.go('inventory')" }); });
+          var end = addDays(TODAY, 7);
+          F().batches.forEach(function (b) {
+            b.vacc.forEach(function (v) {
+              if (v.done || v.date > end) return;
+              out.push({ id: "v:" + b.id + ":" + v.vaccine + ":" + v.date, icon: "💉", text: "Vaccination due: " + v.vaccine, meta: b.no + " · " + (v.date < TODAY ? "Overdue since " : "Due ") + fmt(v.date), late: v.date < TODAY, act: "AR.go('batch','" + b.id + "')" });
+            });
+          });
+          out.forEach(function (n) { n.key = S.farm + "|" + S.user + "|" + n.id; n.read = !!READ[n.key]; });
+          return out;
+        }
+        function unread() { return notes().filter(function (n) { return !n.read; }).length; }
+        function workerList() {
+          return F().workers.filter(function (w) { return !w.off && (w.role === "Worker" || (S.role === "Owner" && w.role === "Manager")); }).map(function (w) { return w.name; });
+        }
+
         /* ---------- screens ---------- */
-        var TITLES = { home: "Home", crops: "Crops", poultry: "Poultry", livestock: "Livestock", more: "More", search: "Search", reminders: "Reminders", profile: "My profile", workers: "Workers & access", reports: "Reports", backup: "Backup" };
+        var TITLES = { home: "Home", crops: "Crops", poultry: "Poultry", livestock: "Livestock", more: "More", search: "Search", reminders: "Reminders", profile: "My profile", workers: "Workers & access", reports: "Reports", backup: "Backup", finance: "Finance", inventory: "Inventory", tasks: "Tasks", notes: "Notifications" };
         function title(v) {
           var f = F(), x;
           if (v.name === "crop") return (x = find(f.crops, v.id)) ? cropName(x) : "Crop";
@@ -1383,30 +1539,34 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             function cnt(n) { return '<span class="x-badge x-badge--green">' + n + "</span>"; }
             if (S.role === "Worker") {
               var mine = f.activity.filter(function (a) { return a.by === S.user; }).slice(0, 6);
-              return hello + h2("My tasks today", cnt(today.filter(function (r) { return !r.done; }).length)) + list(today.map(function (r) { return remRow(r, true); }), "No tasks for today.") +
-                '<button class="x-btn x-btn--wide" onclick="AR.addDid()">+ Add what I did</button>' +
+              var myT = tasks().filter(function (t) { return t.to === S.user; });
+              var nowT = myT.filter(function (t) { return t.due <= TODAY && (!t.done || t.doneOn === TODAY); }).sort(byDue);
+              var nextT = myT.filter(function (t) { return !t.done && t.due > TODAY && t.due <= end; }).sort(byDue);
+              return hello + quick([["+ What I did", "AR.addDid()"], ["Report death", "AR.quickDeath()"], ["Use stock", "AR.quickStock()"]]) +
+                h2("My tasks today", cnt(nowT.filter(function (t) { return !t.done; }).length)) + list(nowT.map(function (t) { return taskRow(t, false); }), "No tasks for today.") +
+                (nextT.length ? h2("Coming up this week") + list(nextT.map(function (t) { return taskRow(t, false); })) : "") +
                 h2("My recent entries") + list(mine.map(function (a) { return li(esc(a.text), "", "", a); }), "Nothing added yet. Tap Add what I did.");
             }
             if (S.role === "Manager") {
               var check = f.activity.filter(function (a) { return a.byRole === "Worker"; }).slice(0, 5);
               var duty = f.workers.filter(function (w) { return w.role === "Worker" && !w.off; });
               var soon = open.filter(function (r) { return r.date > TODAY && r.date <= end; });
-              return hello + '<div class="x-tiles">' +
-                '<button class="x-tile" onclick="AR.go(\'reminders\')"><b>' + today.filter(function (r) { return !r.done; }).length + "</b><span>Tasks today</span></button>" +
+              return hello + attention() + quick([["Sale", "AR.quickSale()"], ["Harvest", "AR.quickHarvest()"], ["Death", "AR.quickDeath()"], ["New task", "AR.assignTask()"], ["All tasks", "AR.openTasks('All')"], ["Use stock", "AR.quickStock()"]]) +
+                '<div class="x-tiles">' +
+                '<button class="x-tile" onclick="AR.openTasks(\'All\')"><b>' + tasks().filter(function (t) { return !t.done && t.due <= TODAY; }).length + "</b><span>Team tasks due today</span></button>" +
                 '<button class="x-tile" onclick="AR.go(\'workers\')"><b>' + duty.length + "</b><span>Workers on duty</span></button></div>" +
-                h2("Today's tasks") + list(today.map(function (r) { return remRow(r, true); }), "No tasks for today.") +
+                h2("Today's reminders") + list(today.map(function (r) { return remRow(r, true); }), "No tasks for today.") +
                 h2("Records to check", cnt(check.length)) + list(check.map(function (a) { return li(esc(a.text), "", "", a); }), "No new records from workers.") +
                 h2("Reminders") + list(soon.map(function (r) { return remRow(r, false); }), "Nothing due this week.") +
                 h2("Workers on duty") + list(duty.map(function (w) { return li(esc(w.name), esc(w.phone || ""), '<span class="x-badge x-badge--green">On</span>'); }), "No workers on duty.") +
                 '<button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'workers\')">Workers</button>';
             }
-            var sales = [];
-            f.batches.forEach(function (b) { b.sales.forEach(function (s) { sales.push(s); }); });
             var team = f.workers.filter(function (w) { return w.role !== "Owner"; });
             var offN = team.filter(function (w) { return w.off; }).length;
-            var money = h2("Money") + '<div class="x-card"><div class="x-stat"><div><b>' + usd(sum(sales, "price")) + "</b><span>Sales</span></div><div><b>" + num(sum(sales, "n")) + "</b><span>Birds sold</span></div><div><b>" + sales.length + '</b><span>Sale records</span></div></div><button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'reports\')">Open reports</button></div>';
+            var inc = sum(incomeRows(), "amount"), exp = sum(expenseRows(), "amount"), pr = inc - exp;
+            var money = h2("Money this month") + '<div class="x-card"><div class="x-stat"><div><b>' + usd0(inc) + "</b><span>Income</span></div><div><b>" + usd0(exp) + '</b><span>Expenses</span></div><div><b' + (pr < 0 ? ' class="x-neg"' : "") + ">" + usd0(pr) + '</b><span>Profit</span></div></div><button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'finance\')">Open Finance</button></div>';
             var teamCard = h2("Team") + '<div class="x-card"><div class="x-stat"><div><b>' + team.filter(function (w) { return w.role === "Manager"; }).length + "</b><span>Managers</span></div><div><b>" + team.filter(function (w) { return w.role === "Worker"; }).length + "</b><span>Workers</span></div><div><b>" + offN + '</b><span>Switched off</span></div></div><button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'workers\')">Manage team</button></div>';
-            return hello +
+            return hello + attention() + quick([["Sale", "AR.quickSale()"], ["Expense", "AR.addExpense()"], ["Harvest", "AR.quickHarvest()"], ["Death", "AR.quickDeath()"], ["New task", "AR.assignTask()"], ["All tasks", "AR.openTasks('All')"]]) +
               '<div class="x-tiles">' +
               '<button class="x-tile" onclick="AR.tab(\'livestock\')"><b>' + num(f.animals.length) + "</b><span>Total animals</span></button>" +
               '<button class="x-tile" onclick="AR.tab(\'poultry\')"><b>' + num(birds) + "</b><span>Total birds</span></button>" +
@@ -1502,8 +1662,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return '<p class="x-hello">' + esc(S.user) + "<small>" + esc(S.role) + " · " + esc(f.name) + "</small></p>" +
               '<ul class="x-list x-menu">' +
               item("👤", "My profile", "AR.go('profile')") +
-              item("🔔", "Reminders", "AR.go('reminders')", n ? n + " due" : "") +
+              (canEdit() ? item("✅", "Tasks", "AR.openTasks('All')", overdue().length ? overdue().length + " overdue" : "") : "") +
+              item("🔔", "Notifications", "AR.go('notes')", unread() ? unread() + " new" : "") +
+              item("🗓️", "Reminders", "AR.go('reminders')", n ? n + " due" : "") +
               (S.role === "Owner" ? item("👥", "Team", "AR.go('workers')", f.workers.filter(function (w) { return w.role !== "Owner"; }).length + " people") : S.role === "Manager" ? item("👥", "Workers", "AR.go('workers')", f.workers.filter(function (w) { return w.role === "Worker"; }).length + " workers") : "") +
+              (S.role === "Owner" ? item("💵", "Finance", "AR.go('finance')", usd0(sum(incomeRows(), "amount") - sum(expenseRows(), "amount")) + " profit") : "") +
+              item("📦", "Inventory", "AR.go('inventory')", lowStock().length ? lowStock().length + " low" : "") +
               (S.role === "Owner" ? item("📊", "Reports", "AR.go('reports')") : "") +
               item("☁️", "Backup", "AR.go('backup')", esc(f.backup)) +
               item("📖", "How to use AgriRoot", "AR.howto()") +
@@ -1562,6 +1726,59 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               '<button class="x-btn x-btn--wide" onclick="AR.toast(\'Report ready (demo)\')">Download report (PDF)</button>';
           },
 
+          finance: function () {
+            if (S.role !== "Owner") return '<p class="x-empty">Only the farm owner can see money records.</p>';
+            var inc = incomeRows(), exp = expenseRows();
+            var ti = sum(inc, "amount"), te = sum(exp, "amount"), pr = ti - te;
+            var byCat = EXP_CATS.map(function (c) { return [c, sum(exp.filter(function (e) { return e.cat === c; }), "amount")]; }).filter(function (r) { return r[1]; });
+            return '<p class="x-hello">' + monthName() + "<small>Income, expenses and profit this month</small></p>" +
+              '<div class="x-card"><div class="x-stat"><div><b>' + usd0(ti) + "</b><span>Total income</span></div><div><b>" + usd0(te) + '</b><span>Total expenses</span></div><div><b' + (pr < 0 ? ' class="x-neg"' : "") + ">" + usd0(pr) + '</b><span>Profit</span></div></div><span class="x-meta">Profit is income minus expenses.' + (pr < 0 ? " You spent more than you earned." : "") + "</span></div>" +
+              '<div class="x-row"><button class="x-btn" onclick="AR.addIncome()">+ Add income</button><button class="x-btn x-btn--ghost" onclick="AR.addExpense()">+ Add expense</button></div>' +
+              h2("Expenses by category") + bars(byCat, "Money spent in each expense category this month", usd0) +
+              h2("Income", '<span class="x-badge x-badge--green">' + inc.length + "</span>") + list(inc.map(function (r) { return li(esc(r.what), fmt(r.date) + " · " + esc(r.src), usd(r.amount), r); }), "No income this month.") +
+              '<p class="x-note">Poultry sales from your batches are added here by themselves.</p>' +
+              h2("Expenses", '<span class="x-badge">' + exp.length + "</span>") + list(exp.map(function (r) { return li(esc(r.what), fmt(r.date) + " · " + esc(r.cat), usd(r.amount), r); }), "No expenses this month.");
+          },
+
+          inventory: function () {
+            var f = F(), ed = canEdit(), low = lowStock().length;
+            var items = f.stock.slice().sort(function (a, b) { return (isLow(b) - isLow(a)) || (a.name < b.name ? -1 : 1); });
+            return (ed ? '<button class="x-btn x-add" onclick="AR.addItem()">+ Add item</button>' : "") +
+              h2("Items", '<span class="x-badge' + (low ? " x-badge--red" : "") + '">' + (low ? low + " low" : f.stock.length) + "</span>") +
+              (items.length ? items.map(function (s) {
+                var bad = isLow(s);
+                return '<div class="x-card"><div class="x-card__top"><span class="x-card__title">' + esc(s.name) + '</span><span class="x-badge ' + (bad ? "x-badge--red" : "x-badge--green") + '">' + (bad ? "Low stock" : "In stock") + '</span></div>' +
+                  '<span class="x-qty">' + qtyTxt(s.qty, s.unit) + '</span><span class="x-meta">' + esc(s.type) + " · Minimum " + qtyTxt(s.min, s.unit) + "</span>" + syncMark(s) +
+                  '<div class="x-row">' + (ed ? '<button class="x-btn" onclick="AR.stockIn(' + q(s.id) + ')">Add stock</button>' : "") +
+                  '<button class="x-btn' + (ed ? " x-btn--ghost" : "") + '" onclick="AR.stockOut(' + q(s.id) + ')">Use stock</button>' +
+                  (ed ? '<button class="x-btn x-btn--ghost" onclick="AR.editItem(' + q(s.id) + ')">Edit</button>' : "") + "</div></div>";
+              }).join("") : '<p class="x-empty">No items yet.' + (ed ? " Tap + Add item" : "") + "</p>") +
+              '<p class="x-note">' + (ed ? "Low stock shows when the amount is at or below the minimum." : "Workers can record stock used. Ask a manager to add stock.") + "</p>";
+          },
+
+          tasks: function () {
+            if (!canEdit()) return '<p class="x-empty">Your tasks are on Home.</p>';
+            var all = tasks().slice().sort(byDue), fl = S.taskF;
+            var shown = all.filter(function (t) { return fl === "All" || tStatus(t) === fl; });
+            var n = { All: all.length, Overdue: overdue().length, Done: all.filter(function (t) { return t.done; }).length };
+            if (fl === "All") shown.sort(function (a, b) { return (a.done - b.done) || byDue(a, b); });
+            return '<button class="x-btn x-add" onclick="AR.assignTask()">+ Assign task</button>' +
+              '<div class="x-chips" role="group" aria-label="Filter tasks">' + ["All", "Overdue", "Done"].map(function (x) {
+                return '<button class="x-chipbtn' + (x === fl ? " is-on" : "") + '" aria-pressed="' + (x === fl) + '" onclick="AR.taskF(' + q(x) + ')">' + x + " (" + n[x] + ")</button>";
+              }).join("") + "</div>" +
+              list(shown.map(function (t) { return taskRow(t, true); }), fl === "Overdue" ? "No overdue tasks." : fl === "Done" ? "No tasks done yet." : "No tasks yet. Tap + Assign task") +
+              '<p class="x-note">Workers tick their own tasks on Home. A task not done by its due date shows as Overdue.</p>';
+          },
+
+          notes: function () {
+            var ns = notes(), u = ns.filter(function (n) { return !n.read; }).length;
+            return '<div class="x-row"><button class="x-btn x-btn--ghost" onclick="AR.readAll()"' + (u ? "" : " disabled") + ">Mark all as read</button></div>" +
+              h2(u ? u + " new" : "All read") +
+              (ns.length ? '<ul class="x-list x-menu">' + ns.map(function (n, i) {
+                return '<li><button onclick="AR.openNote(' + i + ')"><span aria-hidden="true">' + n.icon + '</span><span class="x-list__main"><span' + (n.late ? ' class="x-late"' : "") + ">" + (n.read ? "" : "<b>") + esc(n.text) + (n.read ? "" : "</b>") + '</span><span class="x-meta">' + esc(n.meta) + "</span></span>" + (n.read ? "" : '<span class="x-badge x-badge--red">New</span>') + "</button></li>";
+              }).join("") + "</ul>" : '<p class="x-empty">No notifications.</p>');
+          },
+
           backup: function () {
             var f = F();
             return '<div class="x-card"><span class="x-card__title">Last backup: ' + esc(f.backup) + '</span><span class="x-meta">Backs up all records of ' + esc(f.name) + ".</span></div>" +
@@ -1587,13 +1804,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* ---------- frame ---------- */
         function bar(v) {
           var isTab = TABS.some(function (t) { return t[0] === v.name; });
-          var n = dueSoon().length;
+          var n = unread();
           return '<header class="x-bar"><div class="x-bar__row">' +
             (isTab ? "" : '<button type="button" class="x-icon" onclick="AR.back()" aria-label="Back">' + ICON.back + "</button>") +
             logoImg("x-bar__logo", "AgriRoot") +
             '<h1 class="x-bar__title">' + esc(title(v)) + "</h1>" +
             '<button class="x-icon" onclick="AR.go(\'search\')" aria-label="Search">' + ICON.search + "</button>" +
-            '<button class="x-icon" onclick="AR.go(\'reminders\')" aria-label="Reminders, ' + n + ' due">' + ICON.bell + (n ? '<span class="x-count">' + n + "</span>" : "") + "</button></div>" +
+            '<button class="x-icon" onclick="AR.go(\'notes\')" aria-label="Notifications, ' + n + ' new">' + ICON.bell + (n ? '<span class="x-count">' + n + "</span>" : "") + "</button></div>" +
             '<div class="x-bar__row"><label class="x-farm"><select aria-label="Farm" onchange="AR.farm(this.value)">' +
             Object.keys(DATA).map(function (k) { return '<option value="' + k + '"' + (k === S.farm ? " selected" : "") + ">" + esc(DATA[k].name) + "</option>"; }).join("") +
             '</select></label><span class="x-role">' + esc(S.role) + "</span>" +
@@ -1809,7 +2026,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var v = SU.v, key;
             if (v.role === "Owner") {
               key = nid("farm");
-              DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [] };
+              DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
             } else key = v.farmSel;
             var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: v.role, age: String(Number(v.age)), gender: v.gender, email: v.email.trim(), phone: v.phone.trim(), nid: v.nid.trim(), farm: key };
             ACCOUNTS.push(a);
@@ -1891,7 +2108,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
           back: function () { S.view = S.stack.pop() || { name: S.tab }; render(); },
           farm: function (k) {
-            S.farm = k; S.stack = []; S.q = ""; S.animalType = "All";
+            S.farm = k; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All";
             if (!SCREENS[S.view.name] || ["crop", "batch", "animal"].indexOf(S.view.name) >= 0) S.view = { name: S.tab };
             render(); toast("Now showing " + F().name);
           },
@@ -1947,6 +2164,68 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             render(true); toast("Backup done");
           },
 
+          addIncome: function () {
+            if (S.role !== "Owner") return;
+            sheet("Add income", function () {
+              return [{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "what", label: "What was sold", req: true, ph: "e.g. Tomatoes, 40 crates" }, { k: "src", label: "Type", opts: INC_SRC }, { k: "amount", label: "Amount (USD)", type: "number", req: true }];
+            }, function (v) {
+              var a = Number(v.amount); if (!(a > 0)) return "Enter an amount above 0";
+              F().income.unshift(mark({ id: nid("i"), date: v.date, what: v.what.trim(), src: v.src, amount: a }));
+              log("Income: " + usd(a) + ", " + v.what.trim());
+            });
+          },
+          addExpense: function () {
+            if (S.role !== "Owner") return;
+            sheet("Add expense", function () {
+              return [{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "cat", label: "Category", opts: EXP_CATS }, { k: "what", label: "What you paid for", req: true, ph: "e.g. Layer mash, 10 bags" }, { k: "amount", label: "Amount (USD)", type: "number", req: true }];
+            }, function (v) {
+              var a = Number(v.amount); if (!(a > 0)) return "Enter an amount above 0";
+              F().expenses.unshift(mark({ id: nid("e"), date: v.date, cat: v.cat, what: v.what.trim(), amount: a }));
+              log("Expense: " + usd(a) + ", " + v.cat);
+            });
+          },
+          addItem: function () {
+            if (!canEdit()) return;
+            sheet("Add item", function () {
+              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
+            }, function (v) {
+              var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
+              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, qty: n, unit: v.unit.trim(), min: m });
+              F().stock.push(s); log("Stock item added: " + s.name + ", " + qtyTxt(n, s.unit));
+            });
+          },
+          editItem: function (id) {
+            var s = find(F().stock, id); if (!s || !canEdit()) return;
+            sheet("Edit " + s.name, function () {
+              return [{ k: "name", label: "Item name", req: true, def: s.name }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
+            }, function (v) {
+              var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
+              s.name = v.name.trim(); s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
+              if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              log("Stock item changed: " + s.name);
+            });
+          },
+          stockIn: function (id) {
+            var s = find(F().stock, id); if (!s || !canEdit()) return;
+            sheet("Add stock: " + s.name, function () {
+              return [{ k: "n", label: "Amount added (" + s.unit + ")", type: "number", req: true }, { k: "note", label: "Note", ph: "e.g. Bought at Farm & City" }];
+            }, function (v) {
+              var n = Number(v.n); if (!(n > 0)) return "Enter an amount above 0";
+              s.qty = Number(s.qty) + n; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              log("Stock added: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " (" + v.note.trim() + ")" : ""));
+            });
+          },
+          stockOut: function (id) {
+            var s = find(F().stock, id); if (!s) return;
+            sheet("Use stock: " + s.name, function () {
+              return [{ k: "n", label: "Amount used (" + s.unit + ")", type: "number", req: true }, { k: "note", label: "Used for", ph: "e.g. Batch B-002" }];
+            }, function (v) {
+              var n = Number(v.n); if (!(n > 0)) return "Enter an amount above 0";
+              if (n > Number(s.qty)) return "Only " + qtyTxt(s.qty, s.unit) + " left";
+              s.qty = Math.round((Number(s.qty) - n) * 100) / 100; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              log("Stock used: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " for " + v.note.trim() : ""));
+            });
+          },
           addCrop: function () {
             sheet("Add crop", function () {
               return [{ k: "name", label: "Crop name", req: true, ph: "e.g. Maize" }, { k: "variety", label: "Variety", ph: "e.g. SC727" }, { k: "field", label: "Field", req: true, ph: "e.g. Field A" },
@@ -2065,6 +2344,105 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             }, function (v) {
               f.activity.unshift(mark({ text: v.what.trim() + (v.item === items[0] ? "" : " · " + v.item), date: v.date }));
             });
+          },
+
+          /* tasks */
+          openTasks: function (fl) {
+            if (!canEdit()) { AR.tab("home"); return; }
+            S.taskF = fl || "All";
+            if (S.view.name === "tasks") render(true); else AR.go("tasks");
+          },
+          taskF: function (fl) { S.taskF = fl; render(true); },
+          taskDone: function (id) {
+            var t = find(tasks(), id); if (!t) return;
+            if (S.role === "Worker" && t.to !== S.user) return;
+            t.done = !t.done; t.doneOn = t.done ? TODAY : ""; mark(t);
+            if (t.done) log((S.acct ? S.acct.first : S.user.split(" ")[0]) + " finished: " + t.title);
+            render(true); toast(t.done ? "Well done. Task marked Done" : "Marked not done");
+          },
+          assignTask: function () {
+            if (!canEdit()) return;
+            var who = workerList();
+            if (!who.length) { toast(S.role === "Owner" ? "Add a worker or manager first" : "Add a worker first"); return; }
+            sheet("Assign task", function () {
+              return [{ k: "to", label: S.role === "Owner" ? "Give to" : "Give to worker", opts: who }, { k: "title", label: "Task name", req: true, ph: "e.g. Clean chicken house" },
+                { k: "due", label: "Due date", type: "date", def: TODAY, req: true }, { k: "pri", label: "Priority", opts: PRI, def: "Normal" }, { k: "note", label: "Note (optional)", ph: "e.g. Use the new bedding" }];
+            }, function (v) {
+              var t = mark({ id: nid("t"), title: v.title.trim(), to: v.to, due: v.due, pri: v.pri, note: String(v.note || "").trim(), done: false });
+              tasks().push(t); log("Task for " + t.to + ": " + t.title + ", due " + fmt(t.due));
+            });
+          },
+
+          /* quick actions */
+          quickSale: function () {
+            var f = F(), kinds = (f.batches.length ? ["Birds from a batch"] : []).concat(INC_SRC);
+            sheet("Record a sale", function (v) {
+              var k = v.kind || kinds[0], base = [{ k: "kind", label: "What was sold", opts: kinds, re: true }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }];
+              if (k === "Birds from a batch") return base.concat([{ k: "b", label: "Batch", opts: f.batches.map(function (b) { return b.no; }) }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
+              return base.concat([{ k: "what", label: "Details", req: true, ph: "e.g. Tomatoes, 40 crates" }, { k: "amount", label: "Amount (USD)", type: "number", req: true }]);
+            }, function (v) {
+              var k = v.kind || kinds[0];
+              if (k === "Birds from a batch") {
+                var b = f.batches.filter(function (x) { return x.no === (v.b || f.batches[0].no); })[0], n = Math.round(Number(v.n)), p = Number(v.price);
+                if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " birds";
+                if (!(p > 0)) return "Enter a price above 0";
+                b.sales.unshift(mark({ date: v.date, n: n, price: p })); log("Sale: " + n + " birds from " + b.no);
+                return;
+              }
+              var a = Number(v.amount); if (!(a > 0)) return "Enter an amount above 0";
+              f.income.unshift(mark({ id: nid("i"), date: v.date, what: v.what.trim(), src: k, amount: a }));
+              log("Sale: " + v.what.trim() + ", " + usd(a));
+            });
+          },
+          quickHarvest: function () {
+            var cs = F().crops.filter(function (c) { return c.stage !== "Harvested"; });
+            if (!cs.length) { toast("No crops to harvest"); return; }
+            var names = cs.map(function (c) { return c.name + " (" + c.field + ")"; });
+            sheet("Record harvest", function () {
+              return [{ k: "c", label: "Crop", opts: names }, { k: "act", label: "Amount harvested", req: true, ph: "e.g. 2 tonnes" }, { k: "fin", label: "Harvest finished?", opts: ["Yes, all harvested", "No, more to come"] }];
+            }, function (v) {
+              var c = cs[Math.max(0, names.indexOf(v.c))], h = c.harvest || (c.harvest = { exp: "", expQty: "", act: "" });
+              h.act = h.act ? h.act + " + " + v.act.trim() : v.act.trim(); mark(h);
+              if (v.fin !== "No, more to come") c.stage = "Harvested";
+              log("Harvest: " + v.act.trim() + " of " + cropName(c));
+            });
+          },
+          quickDeath: function () {
+            var bs = F().batches;
+            if (!bs.length) { toast("No poultry batches yet"); return; }
+            var names = bs.map(function (b) { return b.no + " " + b.type; });
+            sheet("Report bird deaths", function () {
+              return [{ k: "b", label: "Batch", opts: names }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "cause", label: "Cause (if known)", ph: "e.g. Disease" }];
+            }, function (v) {
+              var b = bs[Math.max(0, names.indexOf(v.b))], n = Math.round(Number(v.n));
+              if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " birds";
+              b.deaths.unshift(mark({ date: v.date, n: n, cause: String(v.cause || "").trim() })); log("Deaths: " + n + " birds in " + b.no);
+            });
+          },
+          quickStock: function () {
+            var st = F().stock;
+            if (!st.length) { toast("No stock items yet"); return; }
+            var names = st.map(function (s) { return s.name + " (" + qtyTxt(s.qty, s.unit) + " left)"; });
+            sheet("Use stock", function () {
+              return [{ k: "s", label: "Item", opts: names }, { k: "n", label: "Amount used", type: "number", req: true }, { k: "note", label: "Used for", ph: "e.g. Batch B-002" }];
+            }, function (v) {
+              var s = st[Math.max(0, names.indexOf(v.s))], n = Number(v.n);
+              if (!(n > 0)) return "Enter an amount above 0";
+              if (n > Number(s.qty)) return "Only " + qtyTxt(s.qty, s.unit) + " left";
+              s.qty = Math.round((Number(s.qty) - n) * 100) / 100; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              log("Stock used: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " for " + v.note.trim() : ""));
+            });
+          },
+
+          /* notifications */
+          openNote: function (i) {
+            var n = notes()[i]; if (!n) return;
+            READ[n.key] = true;
+            (new Function("AR", n.act))(AR);
+          },
+          readAll: function () {
+            notes().forEach(function (n) { READ[n.key] = true; });
+            render(true); toast("All marked as read");
           }
         });
 
