@@ -974,8 +974,27 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       /* farm photo: welcome, log in, create account */
       .x-photo { position: relative; isolation: isolate; color: #fff; background-color: var(--x-green-deep); background-image: var(--x-farm, none); background-size: cover; background-position: center; }
       .x-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 40%, rgb(0 0 0 / 0.65) 100%); }
-      .x-welcome { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 64px 24px max(24px, env(safe-area-inset-bottom)); }
-      .x-welcome__brand { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 20px 8px; border-radius: var(--r-l); background: radial-gradient(closest-side, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0)); }
+      .x-welcome { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 48px 24px max(16px, env(safe-area-inset-bottom)); }
+      .x-welcome.x-photo::before { background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.4) 60%, rgb(0 0 0 / 0.55) 100%); }
+      .x-welcome__col { flex: 1; width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .x-welcome__brand { display: grid; place-items: center; }
+      .x-welcome__logo { width: 96px; height: 96px; border-radius: var(--r-l); display: block; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+      .x-welcome__name { margin: 18px 0 0; font: var(--type-display); color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.45); }
+      .x-welcome__tag { margin: 6px 0 0; font: var(--type-body); font-weight: var(--weight-medium); color: rgb(255 255 255 / 0.92); text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+      .x-welcome__btns { width: 100%; display: grid; gap: 12px; margin-top: 36px; }
+      .x-wbtn { width: 100%; min-height: 52px; border-radius: var(--r-pill); font: var(--type-body); font-weight: var(--weight-medium); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 20px; transition: transform var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
+      .x-wbtn--solid { border: 0; background: var(--x-green); box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); }
+      .x-wbtn--solid:hover { background: var(--x-green-deep); transform: translateY(-2px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.35); }
+      .x-wbtn--glass { background: rgb(0 0 0 / 0.45); border: 1.5px solid rgb(255 255 255 / 0.9); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+      .x-wbtn--glass:hover { background: rgb(0 0 0 / 0.58); transform: translateY(-2px); }
+      .x-wbtn:active { transform: translateY(0) scale(0.98); }
+      .x-wbtn--solid:active { background: var(--x-green-deep); box-shadow: 0 3px 10px rgb(0 0 0 / 0.3); }
+      .x-wbtn--glass:active { background: rgb(0 0 0 / 0.65); }
+      .x-wbtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      .x-welcome__foot { flex: none; margin: 24px 0 0; font: var(--type-caption); color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+      .x-rise { animation: x-rise 560ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+      @keyframes x-rise { from { opacity: 0; transform: translateY(16px); } }
+      @media (prefers-reduced-motion: reduce) { .x-rise { animation: none; } .x-wbtn, .x-wbtn:hover, .x-wbtn:active { transition: none; transform: none; } }
       .x-photo .x-logo, .x-photo .x-tagline { color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 14px rgb(0 0 0 / 0.45); }
       .x-photo .x-logo img { box-shadow: 0 6px 20px rgb(0 0 0 / 0.35); }
       .x-photo .x-tagline { margin-top: 0; font-weight: var(--weight-medium); }
@@ -1884,11 +1903,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           return '<button type="button" class="x-eye" data-for="' + g + '" aria-label="' + (on ? "Hide password" : "Show password") + '" aria-pressed="' + on + '" onclick="AR.eye(' + q(g) + ')">' + (on ? ICON.eyeOff : ICON.eye) + "</button>";
         }
         function welcomeHTML() {
-          return '<div class="x-welcome x-photo"><div class="x-welcome__brand">' + LOGO + '</div><div class="x-stack">' +
-            '<p class="x-intro"><strong>Welcome to AgriRoot by AgriRoot Technologies.</strong> Keep your crops, poultry, animals and team in one place, even offline.</p>' +
-            '<button type="button" class="x-btn x-btn--wide" onclick="AR.screen(\'login\')">Get Started</button>' +
-            '<button type="button" class="x-btn x-btn--glass x-btn--wide" onclick="AR.screen(\'signup\')">Create farm</button>' +
-            '<p class="x-welcome__note">Prototype: saved logins last until you close this page.</p></div></div>';
+          return '<div class="x-welcome x-photo"><div class="x-welcome__col">' +
+            '<div class="x-welcome__brand x-rise" style="--d:0ms">' + logoImg("x-welcome__logo", "AgriRoot logo") + '</div>' +
+            '<h1 class="x-welcome__name x-rise" style="--d:90ms">AgriRoot</h1>' +
+            '<p class="x-welcome__tag x-rise" style="--d:170ms">Your whole farm, in your pocket.</p>' +
+            '<div class="x-welcome__btns">' +
+            '<button type="button" class="x-wbtn x-wbtn--solid x-rise" style="--d:260ms" onclick="AR.screen(\'login\')">Sign in</button>' +
+            '<button type="button" class="x-wbtn x-wbtn--glass x-rise" style="--d:340ms" onclick="AR.screen(\'signup\')">Create an account</button>' +
+            '<p class="x-welcome__note x-rise" style="--d:400ms">For farm owners. Your team gets their login from you.</p>' +
+            '</div></div><p class="x-welcome__foot">© 2026 AgriRoot Technologies</p></div>';
         }
         /* intro slides, one set per role, shown once after each person's first log in */
         var ROLE_SLIDES = {
