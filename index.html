@@ -812,6 +812,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-icon svg { width: 22px; height: 22px; }
       .x-count { position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); background: var(--fill-system-red); color: #fff; font: var(--type-tag); display: grid; place-items: center; }
       .x-farm { flex: 1; min-width: 0; }
+      .x-farm__name { display: block; font: var(--type-label); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .x-farm select { width: 100%; min-height: var(--tap); border: 1px solid rgb(255 255 255 / 0.35); background: var(--x-green-deep); color: #fff; border-radius: var(--r-pill); padding: 0 12px; font: var(--type-label); }
       .x-role { font: var(--type-tag); color: #fff; background: var(--x-green-deep); border: 1px solid rgb(255 255 255 / 0.35); border-radius: var(--r-pill); padding: 4px 10px; white-space: nowrap; }
       .x-net { min-height: var(--tap); border: 1px solid rgb(255 255 255 / 0.35); background: none; color: #fff; border-radius: var(--r-pill); padding: 0 10px; font: var(--type-tag); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -990,6 +991,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-band__brand { display: flex; align-items: center; gap: 8px; font: var(--type-label); font-weight: var(--weight-medium); }
       .x-band__logo { width: 32px; height: 32px; border-radius: 9px; display: block; box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
       .x-band__title { margin: 0; font: var(--type-title); font-weight: var(--weight-medium); color: #fff; }
+      .x-band__sub { margin: 4px 0 0; font: var(--type-small); color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
       .x-sheetcard { position: relative; flex: 1 0 auto; margin-top: -24px; background: var(--x-card); border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: 0 -6px 20px rgb(0 0 0 / 0.12); padding: 24px 20px 28px; display: grid; align-content: start; gap: 16px; animation: x-up var(--dur-quick) var(--ease-out); }
       .x-sheetcard .x-form { border: 0; padding: 0; background: none; }
       .x-sheetcard .x-back, .x-sheetcard .x-fp { background: var(--x-app-bg); }
@@ -1204,7 +1206,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var SAVED = { user: null, fp: false, fpOffered: false };
         var FPT = null;
         function savedAcct() { return SAVED.user ? findAcct(SAVED.user) : null; }
-        function byLine(o) { return o && o.by ? '<span class="x-meta">Added by ' + esc(o.by) + " · " + fmt(o.added) + "</span>" : ""; }
+        /* managers and workers see the owner only as "Owner" */
+        function whoBy(o) { return o.byRole === "Owner" && S.role !== "Owner" ? "Owner" : o.by; }
+        function byLine(o) { return o && o.by ? '<span class="x-meta">Added by ' + esc(whoBy(o)) + " · " + fmt(o.added) + "</span>" : ""; }
         function syncMark(o) { return byLine(o) + (o && o._p ? '<span class="x-sync">' + ICON.cloud + "Waiting to sync</span>" : ""); }
 
         /* ---------- sample data, one store per farm ---------- */
@@ -1333,8 +1337,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "r10", title: "Dip cattle", type: "Vet visit", date: "2026-11-09", link: "C-101", done: false }
             ],
             activity: [{ text: "Health: C-101 dipped", date: "2026-10-10" }],
-            workers: [{ name: "Mary Dube", role: "Owner" }, { name: "John", role: "Worker" }],
-            tasks: [{ id: "t9", title: "Dip cattle", cat: "Livestock", time: "08:00", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Mary Dube", byRole: "Owner", added: "2026-11-08" }],
+            workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "John", role: "Worker" }],
+            tasks: [{ id: "t9", title: "Dip cattle", cat: "Livestock", time: "08:00", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" }],
             income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270 }],
             expenses: [{ id: "e9", date: "2026-11-03", cat: "Feed", what: "Layer mash, 5 bags", amount: 160 }],
             stock: [{ id: "s9", name: "Layer mash", type: "Feed", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Chemicals", qty: 2, unit: "litres", min: 1 }]
@@ -1363,7 +1367,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           });
         })();
         /* who added each sample record */
-        var PEOPLE = { janhi: [["Tapiwa Janhi", "Owner"], ["Tendai Moyo", "Manager"], ["Farai Chikore", "Worker"]], demo2: [["Mary Dube", "Owner"], ["John", "Worker"]] };
+        var PEOPLE = { janhi: [["Tapiwa Janhi", "Owner"], ["Tendai Moyo", "Manager"], ["Farai Chikore", "Worker"]], demo2: [["Tapiwa Janhi", "Owner"], ["John", "Worker"]] };
         Object.keys(DATA).forEach(function (k) {
           var f = DATA[k], p = PEOPLE[k], i = 0;
           function tag(o, d) { if (!o || o.by) return; var x = p[i++ % p.length]; o.by = x[0]; o.byRole = x[1]; o.added = d && d <= TODAY ? d : TODAY; }
@@ -1382,13 +1386,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         /* ---------- accounts, kept in memory for this session ---------- */
         var ACCOUNTS = [
-          { user: "janhi", pass: "123456", first: "Tapiwa", surname: "Janhi", role: "Owner", age: "54", gender: "Male", email: "janhi@agriroot.co.zw", phone: "+263 77 123 4567", nid: "", farm: "janhi" },
+          { user: "janhi", pass: "123456", first: "Tapiwa", surname: "Janhi", role: "Owner", age: "54", gender: "Male", email: "janhi@agriroot.co.zw", phone: "+263 77 123 4567", nid: "", farm: "janhi", farms: ["janhi", "demo2"] },
           { user: "tendai", pass: "123456", first: "Tendai", surname: "Moyo", role: "Manager", age: "34", gender: "Female", email: "tendai@agriroot.co.zw", phone: "+263 77 234 5678", nid: "", farm: "janhi" },
           { user: "farai", pass: "123456", first: "Farai", surname: "Chikore", role: "Worker", age: "23", gender: "Male", email: "farai@agriroot.co.zw", phone: "+263 71 345 6789", nid: "", farm: "janhi" }
         ];
         var GENDERS = ["Male", "Female", "Prefer not to say"];
-        var SHOW = { su: false, lp: false };
-        function blankSU() { return { v: { first: "", surname: "", role: "Owner", age: "", gender: "", email: "", phone: "", nid: "", farm: "", farmSel: "janhi", loc: "", user: "", pass: "", pass2: "", agree: false }, err: {} }; }
+        var SHOW = { su: false, lp: false, np: false };
+        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false }, err: {} }; }
+        var PW = { v: { p1: "", p2: "" }, err: {}, acct: null, rem: false };
         var SU = blankSU();
         function fullName(a) { return (a.first + " " + a.surname).trim(); }
         function findAcct(u) { u = String(u || "").trim().toLowerCase(); return ACCOUNTS.filter(function (a) { return a.user.toLowerCase() === u; })[0]; }
@@ -1407,6 +1412,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var PEND = [];
         var SHEET = null;
         function F() { return DATA[S.farm]; }
+        /* the farms this account belongs to */
+        function myFarms() { var a = S.acct; return a ? (a.farms || [a.farm]).filter(function (k) { return DATA[k]; }) : []; }
         function mark(o) { if (!o.by) { o.by = S.user; o.byRole = S.role; o.added = TODAY; } if (!S.online) { o._p = true; PEND.push(o); } return o; }
         function log(text) { F().activity.unshift({ text: text, date: TODAY, _p: !S.online, by: S.user, byRole: S.role, added: TODAY }); }
         var OFFMSG = "This account is switched off. Ask the farm owner.";
@@ -1503,7 +1510,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var btn = can ? '<button type="button" class="x-task__btn' + (t.done ? " is-done" : "") + '" aria-pressed="' + !!t.done + '" aria-label="' + (t.done ? "Done, tap to undo: " : "Mark done: ") + esc(t.title) + '" onclick="AR.taskDone(' + q(t.id) + ')">' + (t.done ? "Done ✓" : "Mark Done") + "</button>" : "";
           return '<li class="x-task' + (tone ? " x-task--" + tone : "") + '"><div class="x-task__main"><div class="x-task__top"><span class="x-task__cat">' + esc(t.cat || "General") + "</span>" + due + "</div>" +
             '<span class="x-task__title' + (t.done ? " x-done" : "") + '">' + esc(t.title) + '</span><span class="x-meta">' + meta + "</span>" +
-            (who && t.by ? '<span class="x-meta">From ' + esc(t.by) + " · " + fmt(t.added) + "</span>" : "") + (t._p ? '<span class="x-sync">' + ICON.cloud + "Waiting to sync</span>" : "") + "</div>" + btn + "</li>";
+            (who && t.by ? '<span class="x-meta">From ' + esc(whoBy(t)) + " · " + fmt(t.added) + "</span>" : "") + (t._p ? '<span class="x-sync">' + ICON.cloud + "Waiting to sync</span>" : "") + "</div>" + btn + "</li>";
         }
         function taskList(items, empty) { return items.length ? '<ul class="x-tasks">' + items.join("") + "</ul>" : '<p class="x-empty">' + (empty || "Nothing yet.") + "</p>"; }
         function homeTasks() {
@@ -1542,7 +1549,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var out = [], me = S.user, boss = S.role !== "Worker";
           tasks().filter(function (t) { return !t.done; }).sort(byDue).forEach(function (t) {
             var late = tStatus(t) === "Overdue";
-            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + t.by + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.tab('home')" });
+            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.tab('home')" });
             else if (boss && late) out.push({ id: "o:" + t.id, icon: "⏰", text: "Overdue: " + t.title, meta: t.to + " · Due " + fmt(t.due), late: true, act: "AR.openTasks('Overdue')" });
           });
           lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name, meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.go('inventory')" }); });
@@ -1730,7 +1737,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var farm = DATA[a.farm];
             function kv(k, v) { return '<li><div class="x-list__main"><span>' + k + "</span><span>" + esc(v || "—") + "</span></div></li>"; }
             return '<p class="x-hello">' + esc(fullName(a)) + "<small>@" + esc(a.user) + " · " + esc(a.role) + "</small></p>" +
-              '<ul class="x-list x-kv">' + kv("First name", a.first) + kv("Surname", a.surname) + kv("Role", a.role) + kv("Age", a.age) + kv("Gender", a.gender || "Not given") +
+              '<ul class="x-list x-kv">' + kv("First name", a.first) + kv("Surname", a.surname) + kv("Role", a.role) + kv("Age", a.age || "Not given") + kv("Gender", a.gender || "Not given") +
               kv("Email", a.email) + kv("Phone number", a.phone) + kv("National ID number", a.nid) + kv("Farm", farm ? farm.name + (farm.location ? ", " + farm.location : "") : "") + "</ul>" +
               '<button type="button" class="x-btn x-btn--wide" onclick="AR.editProfile()">Edit profile</button>' +
               h2("Security") + (function () {
@@ -1748,7 +1755,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (!canEdit()) return '<p class="x-empty">Workers do not have a team screen.</p>';
             var own = S.role === "Owner";
             function row(w) {
-              var main = '<span class="x-list__main"><span>' + esc(w.name) + "</span>" + '<span class="x-meta">' + esc([w.user ? "@" + w.user : "No login", w.phone].filter(Boolean).join(" · ")) + "</span>" + syncMark(w) + "</span>";
+              var main = '<span class="x-list__main"><span>' + esc(w.name) + "</span>" + '<span class="x-meta">' + esc([w.user ? "@" + w.user : "No login", w.phone].filter(Boolean).join(" · ")) + "</span>" + (w.mustChange ? '<span class="x-meta">Must change password</span>' : "") + syncMark(w) + "</span>";
               var st = '<span class="x-badge' + (w.off ? "" : " x-badge--green") + '">' + (w.off ? "Off" : "On") + "</span>";
               return own ? '<li><button onclick="AR.editMember(' + f.workers.indexOf(w) + ')" aria-label="Change ' + esc(w.name) + '">' + main + st + "</button></li>" : "<li>" + main + st + "</li>";
             }
@@ -1756,8 +1763,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               var p = f.workers.filter(function (w) { return w.role === r; });
               return h2(label, '<span class="x-badge">' + p.length + "</span>") + (p.length ? '<ul class="x-list' + (own ? " x-menu" : "") + '">' + p.map(row).join("") + "</ul>" : '<p class="x-empty">None yet.</p>');
             }
-            return '<button class="x-btn x-add" onclick="AR.addWorker()">' + (own ? "+ Add person" : "+ Add worker") + "</button>" +
-              (own ? group("Manager", "Managers") : "") + group("Worker", "Workers") +
+            var me = own ? [] : f.workers.filter(function (w) { return S.acct && w.user === S.acct.user; });
+            return '<button class="x-btn x-add" onclick="AR.addWorker()">' + "+ Add person" + "</button>" +
+              (own ? group("Manager", "Managers") : me.length ? h2("You") + '<ul class="x-list">' + me.map(row).join("") + "</ul>" : "") + group("Worker", "Workers") +
               '<p class="x-note">' + (own ? "Tap a person to change their role or switch their account Off or On. A switched-off account cannot log in; its records are kept." : "Managers see and add workers. Only the farm owner can change or switch off an account.") + "</p>";
           },
 
@@ -1860,9 +1868,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<h1 class="x-bar__title">' + esc(title(v)) + "</h1>" +
             '<button class="x-icon" onclick="AR.go(\'search\')" aria-label="Search">' + ICON.search + "</button>" +
             '<button class="x-icon" onclick="AR.go(\'notes\')" aria-label="Notifications, ' + n + ' new">' + ICON.bell + (n ? '<span class="x-count">' + n + "</span>" : "") + "</button></div>" +
-            '<div class="x-bar__row"><label class="x-farm"><select aria-label="Farm" onchange="AR.farm(this.value)">' +
-            Object.keys(DATA).map(function (k) { return '<option value="' + k + '"' + (k === S.farm ? " selected" : "") + ">" + esc(DATA[k].name) + "</option>"; }).join("") +
-            '</select></label><span class="x-role">' + esc(S.role) + "</span>" +
+            '<div class="x-bar__row">' + (myFarms().length > 1 ? '<label class="x-farm"><select aria-label="Farm" onchange="AR.farm(this.value)">' +
+            myFarms().map(function (k) { return '<option value="' + k + '"' + (k === S.farm ? " selected" : "") + ">" + esc(DATA[k].name) + "</option>"; }).join("") +
+            "</select></label>" : '<span class="x-farm"><span class="x-farm__name">' + esc(F().name) + "</span></span>") + '<span class="x-role">' + esc(S.role) + "</span>" +
             '<button class="x-net' + (S.online ? "" : " is-off") + '" onclick="AR.net()" aria-label="Network: ' + (S.online ? "Online" : "Offline") + ', tap to switch">' + (S.online ? "Online" : "Offline") + "</button></div></header>";
         }
         function tabs() {
@@ -1878,24 +1886,39 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function welcomeHTML() {
           return '<div class="x-welcome x-photo"><div class="x-welcome__brand">' + LOGO + '</div><div class="x-stack">' +
             '<p class="x-intro"><strong>Welcome to AgriRoot by AgriRoot Technologies.</strong> Keep your crops, poultry, animals and team in one place, even offline.</p>' +
-            '<button type="button" class="x-btn x-btn--wide" onclick="AR.screen(\'slides\')">Get Started</button>' +
+            '<button type="button" class="x-btn x-btn--wide" onclick="AR.screen(\'login\')">Get Started</button>' +
+            '<button type="button" class="x-btn x-btn--glass x-btn--wide" onclick="AR.screen(\'signup\')">Create farm</button>' +
             '<p class="x-welcome__note">Prototype: saved logins last until you close this page.</p></div></div>';
         }
-        var SLIDES = [
-          ["🌱", "Your whole farm, in your pocket.", "Crops, animals, money and your team in one app. Works even with no network."],
-          ["✍️", "How to add a record", "Open Crops, Poultry or Livestock, pick an item and tap + Add record. Workers can tap Add what I did on Home. Every record shows who added it."],
-          ["👥", "How roles work", "The Owner sees the whole farm, money and the team. A Manager checks records and adds workers. A Worker ticks off tasks and adds what they did."]
-        ];
+        /* intro slides, one set per role, shown once after each person's first log in */
+        var ROLE_SLIDES = {
+          Owner: [
+            ["🌱", "Your whole farm, in your pocket.", "Crops, animals, money and your team in one app. Works even with no network."],
+            ["👥", "Add your team", "Create accounts for managers and workers. You decide who sees what."],
+            ["💵", "Track your money", "See sales, costs and profit. Only you can see this."]
+          ],
+          Manager: [
+            ["👋", "Welcome, Manager", "Check the farm's records and keep work moving."],
+            ["✅", "Give tasks", "Assign jobs to workers and see when they are done."],
+            ["👥", "Add workers", "Create worker accounts from the Team screen."]
+          ],
+          Worker: [
+            ["👋", "Welcome", "See your jobs for today in one place."],
+            ["✔️", "Mark Done", "Tap Mark Done when you finish a task."],
+            ["✍️", "Add a record", "Log feeding, spraying or a sick animal in seconds."]
+          ]
+        };
+        function slideSet() { return ROLE_SLIDES[S.role] || ROLE_SLIDES.Worker; }
         function slidesHTML() {
-          var i = S.slide, s = SLIDES[i], last = i === SLIDES.length - 1;
+          var SLIDES = slideSet(), i = Math.min(S.slide, SLIDES.length - 1), s = SLIDES[i], last = i === SLIDES.length - 1;
           return '<div class="x-slides"><div class="x-slides__top">' + logoImg("", "AgriRoot") + '<button type="button" class="x-linkbtn" onclick="AR.slidesDone()">Skip</button></div>' +
             '<div class="x-slides__body" aria-live="polite"><span class="x-slides__icon" aria-hidden="true">' + s[0] + '</span><p class="x-slides__step">' + (i + 1) + " of " + SLIDES.length + "</p><h1>" + s[1] + "</h1><p>" + s[2] + "</p></div>" +
             '<div class="x-dots" role="group" aria-label="Slides">' + SLIDES.map(function (x, n) { return '<button type="button" aria-label="Slide ' + (n + 1) + ": " + x[1] + '"' + (n === i ? ' aria-current="step"' : "") + ' onclick="AR.slide(' + n + ')"><span></span></button>'; }).join("") + "</div>" +
             '<div class="x-sheet__btns' + (i ? "" : " x-sheet__btns--one") + '">' + (i ? '<button type="button" class="x-btn x-btn--ghost" onclick="AR.slide(' + (i - 1) + ')">Back</button>' : "") +
             '<button type="button" class="x-btn" onclick="' + (last ? "AR.slidesDone()" : "AR.slide(" + (i + 1) + ")") + '">' + (last ? (S.in ? "Done" : "Go to login") : "Next") + "</button></div></div>";
         }
-        function band(t) {
-          return '<header class="x-band x-photo"><div class="x-band__brand">' + logoImg("x-band__logo", "") + '<span>AgriRoot</span></div><h1 class="x-band__title">' + esc(t) + "</h1></header>";
+        function band(t, sub) {
+          return '<header class="x-band x-photo"><div class="x-band__brand">' + logoImg("x-band__logo", "") + '<span>AgriRoot</span></div><h1 class="x-band__title">' + esc(t) + "</h1>" + (sub ? '<p class="x-band__sub">' + esc(sub) + "</p>" : "") + "</header>";
         }
         function loginHTML() {
           var sv = savedAcct(), card = sv && !S.other;
@@ -1904,7 +1927,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.other()">Use another account</button></div>' : "";
           var fp = sv && SAVED.fp ? '<div class="x-fp-wrap"><button type="button" class="x-fp" onclick="AR.fpLogin()"><span class="x-fp__icon">' + ICON.fp + "</span>Log in with fingerprint</button>" +
             '<p class="x-note">Demo only: the real app will use the phone\'s fingerprint sensor.</p></div>' : "";
-          if (card) return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + back + fp + '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create your farm</button></div></div>';
+          if (card) return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + back + fp + '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button></div></div>';
           return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + fp +
             '<div class="x-card x-form" role="group" aria-label="Log in">' +
             '<div class="x-field"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" placeholder="e.g. janhi" onkeydown="AR.enterLogin(event)"></div>' +
@@ -1912,8 +1935,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<label class="x-agree"><input type="checkbox" class="x-check" id="lrem">Remember me</label>' +
             '<p class="x-err" id="lerr" role="alert" hidden></p>' +
             '<button class="x-btn x-btn--wide" type="button" id="loginBtn" onclick="AR.login()">Log in</button></div>' +
-            '<p class="x-hint">Demo: janhi (Owner), tendai (Manager), farai (Worker). Password 123456</p>' +
-            '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create your farm</button></div></div>';
+            '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button></div></div>';
         }
         function suErr(k) { var e = SU.err[k]; return e ? '<p class="x-err" id="su-' + k + '-err">' + esc(e) + "</p>" : ""; }
         function suBad(k) { return SU.err[k] ? ' aria-invalid="true" aria-describedby="su-' + k + '-err"' : ""; }
@@ -1927,17 +1949,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function signupHTML() {
           var v = SU.v;
-          var farm = suIn("farm", "Your farm name", { ph: "e.g. Chipo's Farm" }) + suIn("loc", "Farm location", { opt: true, ph: "e.g. Ruwa, Mashonaland East" });
-          return '<div class="x-login x-login--photo">' + band("Create your farm") + '<div class="x-sheetcard">' +
-            '<p class="x-note">For farm owners. You will be the Owner. Managers and workers get their login from you.</p>' +
-            '<div class="x-card x-form" role="group" aria-label="Create your farm">' +
-            suIn("first", "First name", { ac: "given-name" }) + suIn("surname", "Surname", { ac: "family-name" }) +
-            suIn("age", "Age", { type: "number", im: "numeric", help: "You must be 16 or older." }) +
-            '<div class="x-field"><label for="su-gender">Gender <span class="x-opt">(optional)</span></label><select id="su-gender" data-su="gender"><option value="">Choose</option>' +
-            GENDERS.map(function (g) { return "<option" + (g === v.gender ? " selected" : "") + ">" + g + "</option>"; }).join("") + "</select></div>" +
-            suIn("email", "Email", { type: "email", ac: "email", nocap: true, ph: "e.g. chipo@gmail.com" }) +
+          var farm = suIn("farm", "Farm name", { ph: "e.g. Chipo's Farm" }) + suIn("loc", "Farm location", { ph: "e.g. Ruwa, Mashonaland East" });
+          return '<div class="x-login x-login--photo">' + band("Create farm", "For farm owners. Managers and workers get their account from the owner.") + '<div class="x-sheetcard">' +
+            '<div class="x-card x-form" role="group" aria-label="Create farm">' +
+            suIn("first", "Owner first name", { ac: "given-name" }) + suIn("surname", "Surname", { ac: "family-name" }) +
             suIn("phone", "Phone number", { type: "tel", ac: "tel", ph: "+263 77 123 4567" }) +
-            suIn("nid", "National ID number", { opt: true, ph: "e.g. 63-123456 A 42" }) +
+            suIn("email", "Email", { type: "email", ac: "email", nocap: true, ph: "e.g. chipo@gmail.com" }) +
             farm +
             suIn("user", "Username", { ac: "username", nocap: true, ph: "e.g. chipo" }) +
             suIn("pass", "Password", { pw: true, ac: "new-password", help: "At least 6 characters." }) +
@@ -1946,19 +1963,29 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<button type="button" class="x-btn x-btn--wide" onclick="AR.signup()">Create farm</button></div>' +
             '<button type="button" class="x-linkbtn" onclick="AR.screen(\'login\')">Already have an account? Log in</button></div></div>';
         }
+        function setpwHTML() {
+          var a = PW.acct, e = PW.err;
+          function pf(id, k, label, help) {
+            var bad = e[k] ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : "";
+            return '<div class="x-field"><label for="' + id + '">' + label + '</label><div class="x-pw"><input id="' + id + '" data-eye="np" type="' + (SHOW.np ? "text" : "password") + '" autocomplete="new-password" value="' + esc(PW.v[k]) + '" onkeydown="AR.enterPw(event)"' + bad + ">" + eyeBtn("np") + "</div>" +
+              (help ? '<span class="x-meta">' + help + "</span>" : "") + (e[k] ? '<p class="x-err" id="' + id + '-err">' + esc(e[k]) + "</p>" : "") + "</div>";
+          }
+          return '<div class="x-login x-login--photo">' + band("Set your own password", "Hi " + a.first + ". Replace the temporary password before you start.") + '<div class="x-sheetcard">' +
+            '<div class="x-card x-form" role="group" aria-label="Set your own password">' +
+            pf("np1", "p1", "New password", "At least 6 characters.") + pf("np2", "p2", "Confirm new password") +
+            '<button type="button" class="x-btn x-btn--wide" onclick="AR.setPw()">Save and continue</button></div>' +
+            '<button type="button" class="x-linkbtn" onclick="AR.cancelPw()">Back to log in</button></div></div>';
+        }
         function readSU() { document.querySelectorAll("#app [data-su]").forEach(function (el) { SU.v[el.getAttribute("data-su")] = el.type === "checkbox" ? el.checked : el.value; }); }
         function checkSU() {
           var v = SU.v, e = {}, x;
           if (!v.first.trim()) e.first = "Enter your first name";
           if (!v.surname.trim()) e.surname = "Enter your surname";
-          if (!v.role) e.role = "Choose your role";
-          if ((x = ageErr(v.age))) e.age = x;
-          if (!v.email.trim()) e.email = "Enter your email"; else if (!okEmail(v.email)) e.email = "Enter a valid email";
           if ((x = phoneErr(v.phone))) e.phone = x;
-          if (v.role === "Owner") {
-            if (!v.farm.trim()) e.farm = "Enter your farm name";
-            else if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === v.farm.trim().toLowerCase(); })) e.farm = "This farm already exists. Ask its owner to add you";
-          } else if (v.role && !DATA[v.farmSel]) e.farmSel = "Choose your farm";
+          if (!v.email.trim()) e.email = "Enter your email"; else if (!okEmail(v.email)) e.email = "Enter a valid email";
+          if (!v.farm.trim()) e.farm = "Enter your farm name";
+          else if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === v.farm.trim().toLowerCase(); })) e.farm = "This farm already exists. Ask its owner to add you";
+          if (!v.loc.trim()) e.loc = "Enter your farm location";
           if (!v.user.trim()) e.user = "Choose a username";
           else if (/\s/.test(v.user.trim())) e.user = "No spaces in the username";
           else if (findAcct(v.user)) e.user = "This username is taken";
@@ -1969,9 +1996,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function startSession(a) {
           if (isOff(a)) { toast(OFFMSG); return false; }
+          if (a.mustChange) { PW = { v: { p1: "", p2: "" }, err: {}, acct: a, rem: false }; S.in = false; S.screen = "setpw"; render(); return false; }
           S.acct = a; S.role = a.role; S.user = fullName(a); S.farm = a.farm;
           S.in = true; S.tab = "home"; S.view = { name: "home" }; S.stack = []; S.q = ""; S.animalType = "All";
-          SHOW.lp = false; SHOW.su = false; S.howto = false;
+          SHOW.lp = false; SHOW.su = false; S.howto = !a.introSeen; S.slide = 0; a.introSeen = true;
           render();
           return true;
         }
@@ -1980,7 +2008,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (S.in && S.howto) { app.innerHTML = slidesHTML(); return; }
           if (!S.in) {
             var ol = app.querySelector(".x-login"), st = keep && ol ? ol.scrollTop : 0;
-            app.innerHTML = S.screen === "signup" ? signupHTML() : S.screen === "login" ? loginHTML() : S.screen === "slides" ? slidesHTML() : welcomeHTML();
+            app.innerHTML = S.screen === "setpw" && PW.acct ? setpwHTML() : S.screen === "signup" ? signupHTML() : S.screen === "login" ? loginHTML() : S.screen === "slides" ? slidesHTML() : welcomeHTML();
             var nl = app.querySelector(".x-login"); if (nl) nl.scrollTop = st;
             return;
           }
@@ -2033,7 +2061,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<p class="x-meta">Demo only: the real app will use the phone\'s fingerprint sensor.</p></div>' +
             (ok ? "" : '<div class="x-sheet__btns x-sheet__btns--one"><button type="button" class="x-btn x-btn--ghost" onclick="AR.closeSheet()">Cancel</button></div>'));
         }
+        var LATER = null;
         function afterLogin(a, remember) {
+          if (S.howto) { LATER = function () { afterLogin(a, remember); }; return; }
           if (remember) saveLogin(a);
           else if (SAVED.user !== a.user) askSave();
         }
@@ -2062,7 +2092,21 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             document.querySelectorAll('[data-eye="' + g + '"]').forEach(function (i) { i.type = on ? "text" : "password"; });
             document.querySelectorAll('.x-eye[data-for="' + g + '"]').forEach(function (b) { b.innerHTML = on ? ICON.eyeOff : ICON.eye; b.setAttribute("aria-label", on ? "Hide password" : "Show password"); b.setAttribute("aria-pressed", on); });
           },
-          suRole: function (r) { readSU(); SU.v.role = r; delete SU.err.role; delete SU.err.farm; delete SU.err.farmSel; render(true); },
+          setPw: function () {
+            var a = PW.acct; if (!a) { AR.screen("login"); return; }
+            var p1 = document.getElementById("np1").value, p2 = document.getElementById("np2").value, e = {};
+            PW.v.p1 = p1; PW.v.p2 = p2;
+            if (!p1) e.p1 = "Enter a new password"; else if (p1.length < 6) e.p1 = "Use at least 6 characters"; else if (p1 === a.pass) e.p1 = "Choose a password different from the temporary one";
+            if (!p2) e.p2 = "Confirm your new password"; else if (p1 && p2 !== p1) e.p2 = "Passwords do not match";
+            PW.err = e;
+            if (Object.keys(e).length) { render(true); var f = document.querySelector("#app [aria-invalid]"); if (f) f.focus({ preventScroll: true }); return; }
+            a.pass = p1; delete a.mustChange;
+            Object.keys(DATA).forEach(function (k) { DATA[k].workers.forEach(function (w) { if (w.user === a.user) delete w.mustChange; }); });
+            var rem = PW.rem; PW = { v: { p1: "", p2: "" }, err: {}, acct: null, rem: false }; SHOW.np = false;
+            if (startSession(a)) { toast("Password set. Welcome, " + a.first); afterLogin(a, rem); }
+          },
+          cancelPw: function () { PW = { v: { p1: "", p2: "" }, err: {}, acct: null, rem: false }; SHOW.np = false; AR.screen("login"); },
+          enterPw: function (e) { if (e && e.key === "Enter") { e.preventDefault(); AR.setPw(); } },
           signup: function () {
             readSU(); SU.err = checkSU();
             if (Object.keys(SU.err).length) {
@@ -2072,31 +2116,29 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               toast("Please fix the fields in red");
               return;
             }
-            var v = SU.v, key;
-            if (v.role === "Owner") {
-              key = nid("farm");
-              DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
-            } else key = v.farmSel;
-            var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: v.role, age: String(Number(v.age)), gender: v.gender, email: v.email.trim(), phone: v.phone.trim(), nid: v.nid.trim(), farm: key };
+            var v = SU.v, key = nid("farm");
+            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+            var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: "Owner", age: "", gender: "", email: v.email.trim(), phone: v.phone.trim(), nid: "", farm: key };
             ACCOUNTS.push(a);
-            DATA[key].workers.push({ name: fullName(a), phone: a.phone, role: a.role, user: a.user });
-            DATA[key].activity.unshift({ text: (v.role === "Owner" ? "Farm created by " : "New account: ") + fullName(a) + (v.role === "Owner" ? "" : " (" + a.role + ")"), date: TODAY });
+            DATA[key].workers.push({ name: fullName(a), phone: a.phone, role: "Owner", user: a.user });
+            DATA[key].activity.unshift({ text: "Farm created by " + fullName(a), date: TODAY });
             SU = blankSU(); startSession(a);
-            toast("Account created. Welcome, " + a.first + "!");
-            askSave();
+            toast("Farm created. Welcome, " + a.first + "!");
+            afterLogin(a, false);
           },
           editProfile: function () {
             var a = S.acct; if (!a) return;
             sheet("Edit profile", function () {
               return [{ k: "first", label: "First name", req: true, def: a.first }, { k: "surname", label: "Surname", req: true, def: a.surname },
-                { k: "age", label: "Age", type: "number", req: true, def: a.age }, { k: "gender", label: "Gender", opts: ["Not given"].concat(GENDERS), def: a.gender || "Not given" },
-                { k: "email", label: "Email", type: "email", req: true, def: a.email }, { k: "phone", label: "Phone number", type: "tel", req: true, def: a.phone, ph: "+263 77 123 4567" },
+                { k: "age", label: "Age (optional)", type: "number", def: a.age }, { k: "gender", label: "Gender", opts: ["Not given"].concat(GENDERS), def: a.gender || "Not given" },
+                { k: "email", label: a.role === "Owner" ? "Email" : "Email (optional)", type: "email", req: a.role === "Owner", def: a.email }, { k: "phone", label: "Phone number", type: "tel", req: true, def: a.phone, ph: "+263 77 123 4567" },
                 { k: "nid", label: "National ID number (optional)", def: a.nid }];
             }, function (v) {
-              var x = ageErr(v.age) || (okEmail(v.email) ? "" : "Enter a valid email") || phoneErr(v.phone);
+              var hasAge = String(v.age || "").trim(), hasMail = String(v.email || "").trim();
+              var x = (hasAge ? ageErr(v.age) : "") || (hasMail && !okEmail(v.email) ? "Enter a valid email" : "") || phoneErr(v.phone);
               if (x) return x;
               var old = a.user;
-              a.first = v.first.trim(); a.surname = v.surname.trim(); a.age = String(Number(v.age)); a.gender = v.gender === "Not given" ? "" : v.gender;
+              a.first = v.first.trim(); a.surname = v.surname.trim(); a.age = hasAge ? String(Number(v.age)) : ""; a.gender = v.gender === "Not given" ? "" : v.gender;
               a.email = v.email.trim(); a.phone = v.phone.trim(); a.nid = v.nid.trim();
               Object.keys(DATA).forEach(function (k) { DATA[k].workers.forEach(function (w) { if (w.user === old) { w.name = fullName(a); w.phone = a.phone; } }); });
               S.user = fullName(a);
@@ -2118,15 +2160,16 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return;
             }
             var rem = document.getElementById("lrem"), remember = !!(rem && rem.checked);
+            if (a.mustChange) { PW = { v: { p1: "", p2: "" }, err: {}, acct: a, rem: remember }; SHOW.lp = false; S.screen = "setpw"; render(); var n = document.getElementById("np1"); if (n) n.focus({ preventScroll: true }); return; }
             startSession(a); toast("Welcome, " + a.first);
             afterLogin(a, remember);
           },
-          logout: function () { clearTimeout(FPT); S.in = false; S.acct = null; S.other = false; S.screen = "login"; SHOW.lp = false; SHEET = null; drawSheet(); render(); toast("Logged out"); },
+          logout: function () { clearTimeout(FPT); LATER = null; S.howto = false; S.in = false; S.acct = null; S.other = false; S.screen = "login"; SHOW.lp = false; SHEET = null; drawSheet(); render(); toast("Logged out"); },
           saveLogin: function () { if (S.acct) saveLogin(S.acct); },
           fpEnable: function () { SAVED.fp = true; SHEET = null; drawSheet(); if (S.in) render(true); toast("Fingerprint login on"); },
           cont: function () { var a = savedAcct(); if (!a) { render(); return; } if (startSession(a)) toast("Welcome back, " + a.first); },
-          slide: function (n) { S.slide = Math.max(0, Math.min(SLIDES.length - 1, n)); render(); var b = document.querySelector("#app .x-slides .x-sheet__btns .x-btn:last-child"); if (b) b.focus({ preventScroll: true }); },
-          slidesDone: function () { S.slide = 0; if (S.in) { S.howto = false; render(); } else AR.screen("login"); },
+          slide: function (n) { S.slide = Math.max(0, Math.min(slideSet().length - 1, n)); render(); var b = document.querySelector("#app .x-slides .x-sheet__btns .x-btn:last-child"); if (b) b.focus({ preventScroll: true }); },
+          slidesDone: function () { S.slide = 0; if (S.in) { S.howto = false; render(); var l = LATER; LATER = null; if (l) l(); } else AR.screen("login"); },
           howto: function () { S.slide = 0; S.howto = true; render(); },
           other: function () { S.other = true; render(); var u = document.getElementById("lu"); if (u) u.focus({ preventScroll: true }); },
           fpLogin: function () {
@@ -2157,6 +2200,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
           back: function () { S.view = S.stack.pop() || { name: S.tab }; render(); },
           farm: function (k) {
+            if (myFarms().indexOf(k) < 0) return;
             S.farm = k; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All";
             if (!SCREENS[S.view.name] || ["crop", "batch", "animal"].indexOf(S.view.name) >= 0) S.view = { name: S.tab };
             render(); toast("Now showing " + F().name);
@@ -2183,7 +2227,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (miss) { toast("Please fill in " + miss.label); return; }
             var err = SHEET.save(SHEET.v);
             if (typeof err === "string") { toast(err); return; }
-            SHEET = null; drawSheet(); render(true); toast("Saved");
+            SHEET = null; drawSheet(); render(true); toast(err && err.msg ? err.msg : "Saved");
           },
           remDone: function (id) {
             var r = find(F().reminders, id); r.done = !r.done; r.doneOn = r.done ? TODAY : ""; mark(r);
@@ -2311,7 +2355,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           addBatchRec: function (id) {
             var b = find(F().batches, id);
             sheet("Add record: " + b.no, function (v) {
-              var t = v.type || "Feeding", base = [{ k: "type", label: "Type", opts: ["Feeding", "Vaccination", "Death", "Sale"], re: true }];
+              var t = v.type || "Feeding", base = [{ k: "type", label: "Type", opts: S.role === "Owner" ? ["Feeding", "Vaccination", "Death", "Sale"] : ["Feeding", "Vaccination", "Death"], re: true }];
               if (t === "Feeding") return base.concat([{ k: "feed", label: "Feed type", req: true, ph: "e.g. Grower pellets" }, { k: "times", label: "Times", req: true, ph: "e.g. 06:00, 17:00" }]);
               if (t === "Vaccination") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "vaccine", label: "Vaccine", req: true, ph: "e.g. Gumboro" }, { k: "done", label: "Status", opts: ["Not done", "Done"] }]);
               if (t === "Death") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "cause", label: "Cause", ph: "e.g. Disease" }]);
@@ -2358,17 +2402,23 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           addWorker: function () {
             if (!canEdit()) return;
             var f = F(), own = S.role === "Owner";
-            sheet(own ? "Add person" : "Add worker", function () {
-              var fl = [{ k: "name", label: "Full name", req: true, ph: "e.g. Chipo Moyo" }, { k: "phone", label: "Phone", type: "tel", ph: "e.g. 0772 000 000" }];
-              if (own) fl.push({ k: "role", label: "Role", opts: ["Worker", "Manager"] });
-              return fl.concat([{ k: "user", label: "Username for login (optional, password 123456)", ph: "e.g. chipo" }]);
+            sheet("Add person", function () {
+              return [{ k: "first", label: "First name", req: true, ph: "e.g. Chipo" }, { k: "surname", label: "Surname", req: true, ph: "e.g. Moyo" },
+                { k: "phone", label: "Phone", type: "tel", req: true, ph: "+263 77 123 4567" },
+                { k: "role", label: "Role", opts: own ? ["Worker", "Manager"] : ["Worker"] },
+                { k: "user", label: "Username", req: true, ph: "e.g. chipo" },
+                { k: "pass", label: "First (temporary) password", type: "password", req: true, ph: "At least 6 characters" }];
             }, function (v) {
-              var role = own ? v.role : "Worker", u = String(v.user || "").trim();
-              if (u && (/\s/.test(u) || findAcct(u))) return /\s/.test(u) ? "No spaces in the username" : "This username is taken";
-              var name = v.name.trim(), parts = name.split(/\s+/);
-              if (u) ACCOUNTS.push({ user: u, pass: "123456", first: parts[0], surname: parts.slice(1).join(" "), role: role, age: "", gender: "", email: "", phone: v.phone.trim(), nid: "", farm: S.farm });
-              f.workers.push(mark({ name: name, phone: v.phone.trim(), role: role, user: u || undefined }));
+              var role = own && v.role === "Manager" ? "Manager" : "Worker", u = String(v.user || "").trim();
+              var x = phoneErr(v.phone); if (x) return x;
+              if (/\s/.test(u)) return "No spaces in the username";
+              if (findAcct(u)) return "This username is taken";
+              if (String(v.pass || "").length < 6) return "Use at least 6 characters for the password";
+              var first = v.first.trim(), sur = v.surname.trim(), name = (first + " " + sur).trim();
+              ACCOUNTS.push({ user: u, pass: v.pass, mustChange: true, first: first, surname: sur, role: role, age: "", gender: "", email: "", phone: v.phone.trim(), nid: "", farm: S.farm });
+              f.workers.push(mark({ name: name, phone: v.phone.trim(), role: role, user: u, mustChange: true }));
               log("Team: " + name + " added as " + role);
+              return { msg: "Temporary password set. They must change it on first log in." };
             });
           },
           editMember: function (i) {
