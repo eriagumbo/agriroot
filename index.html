@@ -935,6 +935,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-opt { color: var(--text-secondary); font-weight: var(--weight-regular); }
       .x-pw { position: relative; }
       .x-pw input { padding-right: 52px; }
+      .x-tel { display: flex; gap: 8px; }
+      .x-tel input { flex: 1; min-width: 0; }
+      .x-cc { position: relative; flex: none; display: flex; align-items: center; gap: 4px; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--x-card); font: var(--type-body); white-space: nowrap; }
+      .x-cc:focus-within { outline: 2px solid var(--x-green); }
+      .x-cc__caret { color: var(--text-secondary); font: var(--type-caption); }
+      .x-field .x-cc select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; padding: 0; border: 0; }
       .x-eye { position: absolute; right: 2px; top: 0; width: var(--tap); height: var(--tap); border: 0; background: none; display: grid; place-items: center; color: var(--text-secondary); border-radius: var(--r-s); }
       .x-eye svg { width: 20px; height: 20px; }
       .x-agree { display: flex; gap: 10px; align-items: center; min-height: var(--tap); font: var(--type-small); cursor: pointer; }
@@ -1255,6 +1261,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var DATA = {
           janhi: {
             name: "Mr Janhi's Farm",
+            country: "Zimbabwe",
             backup: "today 06:00",
             crops: [
               { id: "c1", name: "Maize", variety: "SC727", field: "Field A", size: 4, planted: "2026-10-20", stage: "Growing",
@@ -1352,6 +1359,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
           demo2: {
             name: "Demo Farm 2",
+            country: "Zimbabwe",
             backup: "yesterday 18:00",
             crops: [
               { id: "c9", name: "Wheat", variety: "Dande", field: "Plot 1", size: 3, planted: "2026-05-20", stage: "Ready",
@@ -1439,7 +1447,53 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function offOn(u, k) { var f = DATA[k]; return !!(f && f.workers.some(function (w) { return w.user === u && w.off; })); }
         var GENDERS = ["Male", "Female", "Prefer not to say"];
         var SHOW = { su: false, lp: false, np: false };
-        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false }, err: {} }; }
+        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", cc: "ZW", ccTouched: false, country: "ZW", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false }, err: {} }; }
+        /* every country: ISO code, name, dial code. Built in, so it works offline */
+        var COUNTRY_SRC = "AF|Afghanistan|93;AX|Åland Islands|358;AL|Albania|355;DZ|Algeria|213;AS|American Samoa|1 684;AD|Andorra|376;AO|Angola|244;AI|Anguilla|1 264;AQ|Antarctica|672;AG|Antigua and Barbuda|1 268;AR|Argentina|54;AM|Armenia|374;AW|Aruba|297;AU|Australia|61;AT|Austria|43;AZ|Azerbaijan|994;" +
+          "BS|Bahamas|1 242;BH|Bahrain|973;BD|Bangladesh|880;BB|Barbados|1 246;BY|Belarus|375;BE|Belgium|32;BZ|Belize|501;BJ|Benin|229;BM|Bermuda|1 441;BT|Bhutan|975;BO|Bolivia|591;BA|Bosnia and Herzegovina|387;BW|Botswana|267;BR|Brazil|55;IO|British Indian Ocean Territory|246;VG|British Virgin Islands|1 284;BN|Brunei|673;BG|Bulgaria|359;BF|Burkina Faso|226;BI|Burundi|257;" +
+          "KH|Cambodia|855;CM|Cameroon|237;CA|Canada|1;CV|Cape Verde|238;BQ|Caribbean Netherlands|599;KY|Cayman Islands|1 345;CF|Central African Republic|236;TD|Chad|235;CL|Chile|56;CN|China|86;CX|Christmas Island|61;CC|Cocos (Keeling) Islands|61;CO|Colombia|57;KM|Comoros|269;CG|Congo|242;CD|Congo (DRC)|243;CK|Cook Islands|682;CR|Costa Rica|506;CI|Côte d'Ivoire|225;HR|Croatia|385;CU|Cuba|53;CW|Curaçao|599;CY|Cyprus|357;CZ|Czechia|420;" +
+          "DK|Denmark|45;DJ|Djibouti|253;DM|Dominica|1 767;DO|Dominican Republic|1 809;EC|Ecuador|593;EG|Egypt|20;SV|El Salvador|503;GQ|Equatorial Guinea|240;ER|Eritrea|291;EE|Estonia|372;SZ|Eswatini|268;ET|Ethiopia|251;FK|Falkland Islands|500;FO|Faroe Islands|298;FJ|Fiji|679;FI|Finland|358;FR|France|33;GF|French Guiana|594;PF|French Polynesia|689;" +
+          "GA|Gabon|241;GM|Gambia|220;GE|Georgia|995;DE|Germany|49;GH|Ghana|233;GI|Gibraltar|350;GR|Greece|30;GL|Greenland|299;GD|Grenada|1 473;GP|Guadeloupe|590;GU|Guam|1 671;GT|Guatemala|502;GG|Guernsey|44;GN|Guinea|224;GW|Guinea-Bissau|245;GY|Guyana|592;HT|Haiti|509;HN|Honduras|504;HK|Hong Kong|852;HU|Hungary|36;" +
+          "IS|Iceland|354;IN|India|91;ID|Indonesia|62;IR|Iran|98;IQ|Iraq|964;IE|Ireland|353;IM|Isle of Man|44;IL|Israel|972;IT|Italy|39;JM|Jamaica|1 876;JP|Japan|81;JE|Jersey|44;JO|Jordan|962;KZ|Kazakhstan|7;KE|Kenya|254;KI|Kiribati|686;XK|Kosovo|383;KW|Kuwait|965;KG|Kyrgyzstan|996;" +
+          "LA|Laos|856;LV|Latvia|371;LB|Lebanon|961;LS|Lesotho|266;LR|Liberia|231;LY|Libya|218;LI|Liechtenstein|423;LT|Lithuania|370;LU|Luxembourg|352;MO|Macao|853;MG|Madagascar|261;MW|Malawi|265;MY|Malaysia|60;MV|Maldives|960;ML|Mali|223;MT|Malta|356;MH|Marshall Islands|692;MQ|Martinique|596;MR|Mauritania|222;MU|Mauritius|230;YT|Mayotte|262;MX|Mexico|52;FM|Micronesia|691;MD|Moldova|373;MC|Monaco|377;MN|Mongolia|976;ME|Montenegro|382;MS|Montserrat|1 664;MA|Morocco|212;MZ|Mozambique|258;MM|Myanmar|95;" +
+          "NA|Namibia|264;NR|Nauru|674;NP|Nepal|977;NL|Netherlands|31;NC|New Caledonia|687;NZ|New Zealand|64;NI|Nicaragua|505;NE|Niger|227;NG|Nigeria|234;NU|Niue|683;NF|Norfolk Island|672;KP|North Korea|850;MK|North Macedonia|389;MP|Northern Mariana Islands|1 670;NO|Norway|47;OM|Oman|968;" +
+          "PK|Pakistan|92;PW|Palau|680;PS|Palestine|970;PA|Panama|507;PG|Papua New Guinea|675;PY|Paraguay|595;PE|Peru|51;PH|Philippines|63;PN|Pitcairn Islands|64;PL|Poland|48;PT|Portugal|351;PR|Puerto Rico|1 787;QA|Qatar|974;RE|Réunion|262;RO|Romania|40;RU|Russia|7;RW|Rwanda|250;" +
+          "BL|Saint Barthélemy|590;SH|Saint Helena|290;KN|Saint Kitts and Nevis|1 869;LC|Saint Lucia|1 758;MF|Saint Martin|590;PM|Saint Pierre and Miquelon|508;VC|Saint Vincent and the Grenadines|1 784;WS|Samoa|685;SM|San Marino|378;ST|São Tomé and Príncipe|239;SA|Saudi Arabia|966;SN|Senegal|221;RS|Serbia|381;SC|Seychelles|248;SL|Sierra Leone|232;SG|Singapore|65;SX|Sint Maarten|1 721;SK|Slovakia|421;SI|Slovenia|386;SB|Solomon Islands|677;SO|Somalia|252;ZA|South Africa|27;GS|South Georgia and the South Sandwich Islands|500;KR|South Korea|82;SS|South Sudan|211;ES|Spain|34;LK|Sri Lanka|94;SD|Sudan|249;SR|Suriname|597;SJ|Svalbard and Jan Mayen|47;SE|Sweden|46;CH|Switzerland|41;SY|Syria|963;" +
+          "TW|Taiwan|886;TJ|Tajikistan|992;TZ|Tanzania|255;TH|Thailand|66;TL|Timor-Leste|670;TG|Togo|228;TK|Tokelau|690;TO|Tonga|676;TT|Trinidad and Tobago|1 868;TN|Tunisia|216;TR|Türkiye|90;TM|Turkmenistan|993;TC|Turks and Caicos Islands|1 649;TV|Tuvalu|688;" +
+          "UG|Uganda|256;UA|Ukraine|380;AE|United Arab Emirates|971;GB|United Kingdom|44;US|United States|1;UY|Uruguay|598;VI|US Virgin Islands|1 340;UZ|Uzbekistan|998;VU|Vanuatu|678;VA|Vatican City|39;VE|Venezuela|58;VN|Vietnam|84;WF|Wallis and Futuna|681;EH|Western Sahara|212;YE|Yemen|967;ZM|Zambia|260;ZW|Zimbabwe|263";
+        var CC = {};
+        var COUNTRIES = COUNTRY_SRC.split(";").map(function (r) {
+          var p = r.split("|"), c = { iso: p[0], name: p[1], dial: "+" + p[2], digits: p[2].replace(/\D/g, ""),
+            flag: String.fromCodePoint(127397 + p[0].charCodeAt(0), 127397 + p[0].charCodeAt(1)) };
+          CC[c.iso] = c; return c;
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, "en"); });
+        /* where several countries share a code, this one is picked for a saved number */
+        var CC_MAIN = { "1": "US", "7": "RU", "39": "IT", "44": "GB", "47": "NO", "61": "AU", "64": "NZ", "212": "MA", "262": "RE", "290": "SH", "358": "FI", "500": "FK", "590": "GP", "599": "CW", "672": "NF" };
+        function isoByName(n) { var c = COUNTRIES.filter(function (x) { return x.name === n; })[0]; return c ? c.iso : ""; }
+        function ccOpts(sel) { return COUNTRIES.map(function (c) { return '<option value="' + c.iso + '"' + (c.iso === sel ? " selected" : "") + ">" + c.flag + " " + esc(c.name) + " " + c.dial + "</option>"; }).join(""); }
+        function countryOpts(sel) { return '<option value=""' + (sel ? "" : " selected") + ">Choose country</option>" + COUNTRIES.map(function (c) { return '<option value="' + c.iso + '"' + (c.iso === sel ? " selected" : "") + ">" + c.flag + " " + esc(c.name) + "</option>"; }).join(""); }
+        /* the code box: closed it shows flag and code, open it lists every country */
+        function ccBox(attrs, iso) {
+          var c = CC[iso] || CC.ZW;
+          return '<span class="x-cc"><span class="x-cc__show" aria-hidden="true">' + c.flag + " " + c.dial + '</span><span class="x-cc__caret" aria-hidden="true">▾</span>' +
+            '<select aria-label="Country code" ' + attrs + ' onchange="AR.ccShow(this)">' + ccOpts(c.iso) + "</select></span>";
+        }
+        /* "+263 77 123 4567" -> Zimbabwe and "77 123 4567"; the longest matching code wins */
+        function splitPhone(s) {
+          s = String(s || "").trim();
+          if (s.charAt(0) !== "+") return { cc: "ZW", num: s };
+          var d = s.replace(/\D/g, ""), best = null;
+          COUNTRIES.forEach(function (c) {
+            if (d.indexOf(c.digits) !== 0) return;
+            if (!best || c.digits.length > best.digits.length || (c.digits.length === best.digits.length && CC_MAIN[c.digits] === c.iso)) best = c;
+          });
+          if (!best) return { cc: "ZW", num: s.slice(1).trim() };
+          var i = 1, n = 0;
+          while (i < s.length && n < best.digits.length) { if (/\d/.test(s.charAt(i))) n++; i++; }
+          return { cc: best.iso, num: s.slice(i).replace(/^[\s-]+/, "") };
+        }
+        function phoneLocal(s) { s = String(s || "").trim().replace(/\s+/g, " "); return s.charAt(0) === "0" ? s.slice(1).replace(/^[\s-]+/, "") : s; }
+        function phoneJoin(iso, s) { return (CC[iso] || CC.ZW).dial + " " + phoneLocal(s); }
         var PW = { v: { p1: "", p2: "" }, err: {}, acct: null, rem: false };
         var SU = blankSU();
         function fullName(a) { return (a.first + " " + a.surname).trim(); }
@@ -1447,8 +1501,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function okEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim()); }
         function phoneErr(s) {
           s = String(s || "").trim(); if (!s) return "Enter your phone number";
-          var n = s.replace(/\D/g, "").length;
-          return /^\+?[\d\s-]+$/.test(s) && n >= 9 && n <= 15 ? "" : "Enter a valid phone number";
+          var n = phoneLocal(s).replace(/\D/g, "").length;
+          return /^[\d\s-]+$/.test(s) && n >= 6 && n <= 13 ? "" : "Enter a valid phone number";
         }
         function ageErr(s) {
           s = String(s == null ? "" : s).trim(); if (!s) return "Enter your age";
@@ -1789,7 +1843,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             function kv(k, v) { return '<li><div class="x-list__main"><span>' + k + "</span><span>" + esc(v || "—") + "</span></div></li>"; }
             return '<p class="x-hello">' + esc(fullName(a)) + "<small>@" + esc(a.user) + " · " + esc(S.role) + "</small></p>" +
               '<ul class="x-list x-kv">' + kv("First name", a.first) + kv("Surname", a.surname) + kv("Role on this farm", S.role) + kv("Age", a.age || "Not given") + kv("Gender", a.gender || "Not given") +
-              kv("Email", a.email) + kv("Phone number", a.phone) + kv("National ID number", a.nid) + kv("Farm", farm ? farm.name + (farm.location ? ", " + farm.location : "") : "") + "</ul>" +
+              kv("Email", a.email) + kv("Phone number", a.phone) + kv("National ID number", a.nid) + kv("Farm", farm ? [farm.name, farm.location, farm.country].filter(Boolean).join(", ") : "") + "</ul>" +
               '<button type="button" class="x-btn x-btn--wide" onclick="AR.editProfile()">Edit profile</button>' +
               h2("Security") + (function () {
                 var sv = savedAcct(), on = !!(sv && SAVED.fp);
@@ -2015,11 +2069,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function signupHTML() {
           var v = SU.v;
-          var farm = suIn("farm", "Farm name", { ph: "e.g. Chipo's Farm" }) + suIn("loc", "Farm location", { ph: "e.g. Ruwa, Mashonaland East" });
+          var farm = suIn("farm", "Farm name", { ph: "e.g. Chipo's Farm" }) +
+            '<div class="x-field"><label for="su-country">Country</label><select id="su-country" data-su="country" onchange="AR.suCountry(this.value)"' + suBad("country") + ">" + countryOpts(v.country) + "</select>" + suErr("country") + "</div>" +
+            suIn("loc", "Town or area", { ph: "e.g. Ruwa, Mashonaland East" });
+          var phone = '<div class="x-field"><label for="su-phone">Phone number</label><div class="x-tel">' + ccBox('id="su-cc" data-su="cc"', v.cc) +
+            '<input id="su-phone" data-su="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="' + esc(v.phone) + '" placeholder="77 123 4567"' + suBad("phone") + "></div>" + suErr("phone") + "</div>";
           return '<div class="x-login x-login--photo">' + band("Create farm", "For farm owners. Managers and workers get their account from the owner.") + '<div class="x-sheetcard">' +
             '<div class="x-card x-form" role="group" aria-label="Create farm">' +
             suIn("first", "Owner first name", { ac: "given-name" }) + suIn("surname", "Surname", { ac: "family-name" }) +
-            suIn("phone", "Phone number", { type: "tel", ac: "tel", ph: "+263 77 123 4567" }) +
+            phone +
             suIn("email", "Email", { type: "email", ac: "email", nocap: true, ph: "e.g. chipo@gmail.com" }) +
             farm +
             suIn("user", "Username", { ac: "username", nocap: true, ph: "e.g. chipo" }) +
@@ -2051,6 +2109,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (!v.email.trim()) e.email = "Enter your email"; else if (!okEmail(v.email)) e.email = "Enter a valid email";
           if (!v.farm.trim()) e.farm = "Enter your farm name";
           else if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === v.farm.trim().toLowerCase(); })) e.farm = "This farm already exists. Ask its owner to add you";
+          if (!v.country || !CC[v.country]) e.country = "Choose your country";
           if (!v.loc.trim()) e.loc = "Enter your farm location";
           if (!v.user.trim()) e.user = "Choose a username";
           else if (/\s/.test(v.user.trim())) e.user = "No spaces in the username";
@@ -2087,7 +2146,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* ---------- sheet ---------- */
         function sheet(title, fields, save) { SHEET = { title: title, fields: fields, save: save, v: {} }; drawSheet(); }
         function fieldHTML(f) {
+          if (f.type === "phone") {
+            if (SHEET.v[f.k] == null) { var sp = splitPhone(f.def); SHEET.v[f.k] = sp.num; SHEET.v[f.k + "_cc"] = sp.cc; }
+            return '<div class="x-field"><label for="sf-' + f.k + '">' + esc(f.label) + '</label><div class="x-tel">' + ccBox('name="' + f.k + '_cc"', SHEET.v[f.k + "_cc"]) +
+              '<input id="sf-' + f.k + '" name="' + f.k + '" type="tel" inputmode="tel" value="' + esc(SHEET.v[f.k]) + '" placeholder="77 123 4567"></div></div>';
+          }
           var v = SHEET.v[f.k]; if (v == null) v = f.def != null ? f.def : "";
+          if (f.type === "country") return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '">' + countryOpts(v) + "</select></label>";
           if (f.opts) return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '"' + (f.re ? ' onchange="AR.reSheet()"' : "") + ">" + f.opts.map(function (o) { return "<option" + (String(o) === String(v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>";
           return '<label class="x-field">' + esc(f.label) + '<input name="' + f.k + '" type="' + (f.type || "text") + '"' + (f.type === "number" ? ' inputmode="decimal" min="0" step="any"' : "") + ' value="' + esc(v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + "></label>";
         }
@@ -2178,13 +2243,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (Object.keys(SU.err).length) {
               render(true);
               var er = document.querySelector("#app .x-err");
-              if (er) { var fld = er.parentNode.querySelector("input, select, button"); if (fld) fld.focus({ preventScroll: true }); er.parentNode.scrollIntoView({ block: "center", behavior: "smooth" }); }
+              if (er) { var fld = er.parentNode.querySelector("[aria-invalid]") || er.parentNode.querySelector("input, select, button"); if (fld) fld.focus({ preventScroll: true }); er.parentNode.scrollIntoView({ block: "center", behavior: "smooth" }); }
               toast("Please fix the fields in red");
               return;
             }
             var v = SU.v, key = nid("farm");
-            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
-            var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: "Owner", age: "", gender: "", email: v.email.trim(), phone: v.phone.trim(), nid: "", farm: key };
+            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), country: CC[v.country].name, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+            var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: "Owner", age: "", gender: "", email: v.email.trim(), phone: phoneJoin(v.cc, v.phone), nid: "", farm: key };
             ACCOUNTS.push(a);
             MEMBERS.push({ user: a.user, farm: key, role: "Owner" });
             DATA[key].workers.push({ name: fullName(a), phone: a.phone, role: "Owner", user: a.user });
@@ -2198,7 +2263,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             sheet("Edit profile", function () {
               return [{ k: "first", label: "First name", req: true, def: a.first }, { k: "surname", label: "Surname", req: true, def: a.surname },
                 { k: "age", label: "Age (optional)", type: "number", def: a.age }, { k: "gender", label: "Gender", opts: ["Not given"].concat(GENDERS), def: a.gender || "Not given" },
-                { k: "email", label: a.role === "Owner" ? "Email" : "Email (optional)", type: "email", req: a.role === "Owner", def: a.email }, { k: "phone", label: "Phone number", type: "tel", req: true, def: a.phone, ph: "+263 77 123 4567" },
+                { k: "email", label: a.role === "Owner" ? "Email" : "Email (optional)", type: "email", req: a.role === "Owner", def: a.email }, { k: "phone", label: "Phone number", type: "phone", req: true, def: a.phone },
                 { k: "nid", label: "National ID number (optional)", def: a.nid }];
             }, function (v) {
               var hasAge = String(v.age || "").trim(), hasMail = String(v.email || "").trim();
@@ -2206,7 +2271,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               if (x) return x;
               var old = a.user;
               a.first = v.first.trim(); a.surname = v.surname.trim(); a.age = hasAge ? String(Number(v.age)) : ""; a.gender = v.gender === "Not given" ? "" : v.gender;
-              a.email = v.email.trim(); a.phone = v.phone.trim(); a.nid = v.nid.trim();
+              a.email = v.email.trim(); a.phone = phoneJoin(v.phone_cc, v.phone); a.nid = v.nid.trim();
               Object.keys(DATA).forEach(function (k) { DATA[k].workers.forEach(function (w) { if (w.user === old) { w.name = fullName(a); w.phone = a.phone; } }); });
               S.user = fullName(a);
             });
@@ -2291,14 +2356,16 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (S.pick) { S.pick = false; render(true); }
             var a = S.acct;
             sheet("Add another farm", function () {
-              return [{ k: "name", label: "Farm name", req: true, ph: "e.g. Janhi Farm 2" }, { k: "loc", label: "Farm location", req: true, ph: "e.g. Ruwa, Mashonaland East" },
+              return [{ k: "name", label: "Farm name", req: true, ph: "e.g. Janhi Farm 2" }, { k: "country", label: "Country", type: "country", def: isoByName(F().country) || "ZW" },
+                { k: "loc", label: "Town or area", req: true, ph: "e.g. Ruwa, Mashonaland East" },
                 { k: "main", label: "Main activity", opts: ["Crops", "Poultry", "Livestock", "Mixed"] }];
             }, function (v) {
               var name = v.name.trim();
+              if (!v.country || !CC[v.country]) return "Choose your country";
               if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === name.toLowerCase(); })) return "A farm with this name already exists";
               /* a new empty farm, owned by the same account: no new login */
               var key = nid("farm");
-              DATA[key] = { name: name, location: v.loc.trim(), main: v.main, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+              DATA[key] = { name: name, location: v.loc.trim(), country: CC[v.country].name, main: v.main, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
               DATA[key].workers.push({ name: fullName(a), phone: a.phone, role: "Owner", user: a.user });
               DATA[key].activity.unshift({ text: "Farm created by " + fullName(a), date: TODAY, by: fullName(a), byRole: "Owner", added: TODAY });
               MEMBERS.push({ user: a.user, farm: key, role: "Owner" });
@@ -2318,6 +2385,18 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             } else { render(true); toast("Offline. New records will wait to sync"); }
           },
           aType: function (t) { S.animalType = t; render(true); },
+          ccShow: function (el) {
+            var c = CC[el.value]; if (!c) return;
+            el.parentNode.querySelector(".x-cc__show").textContent = c.flag + " " + c.dial;
+            if (el.getAttribute("data-su") === "cc") { SU.v.cc = c.iso; SU.v.ccTouched = true; }
+          },
+          suCountry: function (iso) {
+            SU.v.country = iso;
+            if (SU.v.ccTouched || !CC[iso]) return;
+            SU.v.cc = iso;
+            var s = document.getElementById("su-cc");
+            if (s) { s.value = iso; s.parentNode.querySelector(".x-cc__show").textContent = CC[iso].flag + " " + CC[iso].dial; }
+          },
           search: function (v) { S.q = v; document.getElementById("sr").innerHTML = results(); },
           closeSheet: function () { clearTimeout(FPT); SHEET = null; drawSheet(); },
           reSheet: function () { readSheet(); drawSheet(); },
@@ -2506,7 +2585,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var f = F(), own = S.role === "Owner";
             sheet("Add person", function () {
               return [{ k: "first", label: "First name", req: true, ph: "e.g. Chipo" }, { k: "surname", label: "Surname", req: true, ph: "e.g. Moyo" },
-                { k: "phone", label: "Phone", type: "tel", req: true, ph: "+263 77 123 4567" },
+                { k: "phone", label: "Phone", type: "phone", req: true },
                 { k: "role", label: "Role", opts: own ? ["Worker", "Manager"] : ["Worker"] },
                 { k: "user", label: "Username", req: true, ph: "e.g. chipo" },
                 { k: "pass", label: "First (temporary) password", type: "password", req: true, ph: "At least 6 characters" }];
@@ -2517,9 +2596,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               if (findAcct(u)) return "This username is taken";
               if (String(v.pass || "").length < 6) return "Use at least 6 characters for the password";
               var first = v.first.trim(), sur = v.surname.trim(), name = (first + " " + sur).trim();
-              ACCOUNTS.push({ user: u, pass: v.pass, mustChange: true, first: first, surname: sur, role: role, age: "", gender: "", email: "", phone: v.phone.trim(), nid: "", farm: S.farm });
+              var ph = phoneJoin(v.phone_cc, v.phone);
+              ACCOUNTS.push({ user: u, pass: v.pass, mustChange: true, first: first, surname: sur, role: role, age: "", gender: "", email: "", phone: ph, nid: "", farm: S.farm });
               MEMBERS.push({ user: u, farm: S.farm, role: role });
-              f.workers.push(mark({ name: name, phone: v.phone.trim(), role: role, user: u, mustChange: true }));
+              f.workers.push(mark({ name: name, phone: ph, role: role, user: u, mustChange: true }));
               log("Team: " + name + " added as " + role);
               return { msg: "Temporary password set. They must change it on first log in." };
             });
@@ -2528,11 +2608,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (S.role !== "Owner") return;
             var f = F(), w = f.workers[i]; if (!w || w.role === "Owner") return;
             sheet("Change " + w.name, function () {
-              return [{ k: "name", label: "Full name", req: true, def: w.name }, { k: "phone", label: "Phone", type: "tel", def: w.phone || "" },
+              return [{ k: "name", label: "Full name", req: true, def: w.name }, { k: "phone", label: "Phone", type: "phone", def: w.phone || "" },
                 { k: "role", label: "Role", opts: ["Worker", "Manager"], def: w.role }, { k: "on", label: "Account", opts: ["On", "Off (cannot log in, records kept)"], def: w.off ? "Off (cannot log in, records kept)" : "On" }];
             }, function (v) {
-              var off = v.on !== "On", was = !!w.off;
-              w.name = v.name.trim(); w.phone = v.phone.trim(); w.role = v.role; w.off = off;
+              var off = v.on !== "On", was = !!w.off, hasPh = String(v.phone || "").trim();
+              if (hasPh && phoneErr(v.phone)) return phoneErr(v.phone);
+              w.name = v.name.trim(); w.phone = hasPh ? phoneJoin(v.phone_cc, v.phone) : ""; w.role = v.role; w.off = off;
               var a = w.user && findAcct(w.user);
               var m = w.user && memberOf(w.user, S.farm); if (m) m.role = v.role;
               if (a) { if (a.farm === S.farm) a.role = v.role; a.phone = w.phone; }
