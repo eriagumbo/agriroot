@@ -1635,6 +1635,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* stock sections and movement */
         function secOf(s) { return s.sec || "General"; }
         function stockSecs() { return acts().concat(["General"]); }
+        /* the section the user is inside (Poultry, Livestock or Crops tab), or null on Home and More */
+        function ctxSec() { var a = ACTS.filter(function (x) { return x[0] === S.tab; })[0]; return a && hasAct(a[2]) ? a[2] : null; }
         function hist(s) { return s.hist || (s.hist = []); }
         function moved(s, kind, n) { return hist(s).reduce(function (t, e) { return t + (e.kind === kind && days(e.date, TODAY) < n && e.date <= TODAY ? Number(e.qty) : 0); }, 0); }
         function daysLeft(s) { var use = moved(s, "Out", 14) / 14; return use > 0 ? Math.round(Number(s.qty) / use) : null; }
@@ -1778,10 +1780,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var out = [], me = S.user, boss = S.role !== "Worker";
           tasks().filter(function (t) { return !t.done; }).sort(byDue).forEach(function (t) {
             var late = tStatus(t) === "Overdue";
-            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.myTasks()" });
-            else if (boss && late) out.push({ id: "o:" + t.id, icon: "⏰", text: "Overdue: " + t.title, meta: t.to + " · Due " + fmt(t.due), late: true, act: "AR.openTasks('Overdue')" });
+            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.noteOpen('tasks'," + q(t.cat || "General") + "," + q(late ? "Overdue" : "All") + ")" : "AR.myTasks()" });
+            else if (boss && late) out.push({ id: "o:" + t.id, icon: "⏰", text: "Overdue: " + t.title, meta: t.to + " · Due " + fmt(t.due), late: true, act: "AR.noteOpen('tasks'," + q(t.cat || "General") + ",'Overdue')" });
           });
-          lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name + " (" + secOf(s) + ")", meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.go('inventory')" }); });
+          lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name + " (" + secOf(s) + ")", meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.noteOpen('inventory'," + q(secOf(s)) + ")" }); });
           var end = addDays(TODAY, 7);
           F().batches.forEach(function (b) {
             b.vacc.forEach(function (v) {
@@ -1806,6 +1808,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (v.name === "animal") return (x = find(f.animals, v.id)) ? "Animal " + x.tag : "Animal";
           if (v.name === "workers") return S.role === "Owner" ? "Team" : "Workers";
           if (v.name === "stock") return (x = find(f.stock, v.id)) ? x.name : "Stock item";
+          if ((v.name === "inventory" || v.name === "tasks") && ctxSec()) return ctxSec() + (v.name === "inventory" ? " stock" : " tasks");
           return TITLES[v.name] || "AgriRoot";
         }
 
@@ -2018,12 +2021,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
 
           inventory: function (v) {
-            var f = F(), ed = canEdit(), secs = stockSecs(), sec = secs.indexOf(v.id) >= 0 ? v.id : "All";
+            var f = F(), ed = canEdit(), secs = stockSecs(), lock = ctxSec(), sec = lock || (secs.indexOf(v.id) >= 0 ? v.id : "All");
             var items = f.stock.filter(function (s) { return sec === "All" || secOf(s) === sec; }).sort(function (a, b) { return (isLow(b) - isLow(a)) || (a.name < b.name ? -1 : 1); });
             var low = items.filter(isLow).length;
             return '<div class="x-card x-help"><span class="x-card__title">How stock works</span><p class="x-meta">Stock shows what you have in store. Using stock takes it down. Adding stock puts it up. Red means you are at or below the minimum, so buy more soon.</p></div>' +
               (ed ? '<button class="x-btn x-add" onclick="AR.addItem()">+ Add item</button>' : "") +
-              '<label class="x-field">Section<select onchange="AR.invSec(this.value)">' + ["All"].concat(secs).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>" +
+              (lock ? "" : '<label class="x-field">Section<select onchange="AR.invSec(this.value)">' + ["All"].concat(secs).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>") +
               h2("Items", '<span class="x-badge' + (low ? " x-badge--red" : "") + '">' + (low ? low + " low" : items.length) + "</span>") +
               (items.length ? items.map(function (s) {
                 var bad = isLow(s);
@@ -2058,14 +2061,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           tasks: function () {
             if (!canEdit()) return '<p class="x-empty">Your tasks are in My tasks on Home.</p>';
             if (S.taskSec !== "All sections" && !hasAct(S.taskSec)) S.taskSec = "All sections";
-            var sec = S.taskSec, fl = S.taskF;
+            var lock = ctxSec(), sec = lock || S.taskSec, fl = S.taskF;
             var all = tasks().filter(function (t) { return sec === "All sections" || t.cat === sec; }).sort(byDue);
             var shown = all.filter(function (t) { return fl === "All" || tStatus(t) === fl; });
             var n = { All: all.length, Overdue: all.filter(function (t) { return tStatus(t) === "Overdue"; }).length, Done: all.filter(function (t) { return t.done; }).length };
             if (fl === "All") shown.sort(function (a, b) { return (a.done - b.done) || byDue(a, b); });
             var where = sec === "All sections" ? "" : " in " + sec;
-            return '<button class="x-btn x-add" onclick="AR.assignTask()">+ Assign task</button>' +
-              '<label class="x-field">Section<select onchange="AR.taskSec(this.value)">' + ["All sections"].concat(acts()).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>" +
+            return '<button class="x-btn x-add" onclick="AR.assignTask(' + (lock ? q(lock) : "") + ')">+ Assign task</button>' +
+              (lock ? "" : '<label class="x-field">Section<select onchange="AR.taskSec(this.value)">' + ["All sections"].concat(acts()).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>") +
               '<div class="x-chips" role="group" aria-label="Filter tasks">' + ["All", "Overdue", "Done"].map(function (x) {
                 return '<button class="x-chipbtn' + (x === fl ? " is-on" : "") + '" aria-pressed="' + (x === fl) + '" onclick="AR.taskF(' + q(x) + ')">' + x + " (" + n[x] + ")</button>";
               }).join("") + "</div>" +
@@ -2301,6 +2304,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return '<div class="x-field"><label for="sf-' + f.k + '">' + esc(f.label) + '</label><div class="x-tel">' + ccBox('name="' + f.k + '_cc"', SHEET.v[f.k + "_cc"]) +
               '<input id="sf-' + f.k + '" name="' + f.k + '" type="tel" inputmode="tel" value="' + esc(SHEET.v[f.k]) + '" placeholder="77 123 4567"></div></div>';
           }
+          if (f.type === "note") return '<p class="x-meta">' + esc(f.label) + "</p>";
           var v = SHEET.v[f.k]; if (v == null) v = f.def != null ? f.def : "";
           if (f.type === "acts") return '<fieldset class="x-field x-acts"><legend>' + esc(f.label) + '</legend><div class="x-acts__opts">' + ACTS.map(function (a) {
             return '<label class="x-agree"><input type="checkbox" class="x-check" data-sact="' + f.k + '" value="' + a[2] + '"' + ((v || []).indexOf(a[2]) >= 0 ? " checked" : "") + '><span aria-hidden="true">' + a[1] + "</span> " + a[2] + "</label>";
@@ -2619,24 +2623,26 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
           addItem: function () {
             if (!canEdit()) return;
+            var lock = ctxSec();
             sheet("Add item", function () {
-              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, { k: "sec", label: "Section", opts: stockSecs(), def: S.view.name === "inventory" && stockSecs().indexOf(S.view.id) >= 0 ? S.view.id : "General" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
+              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, lock ? { type: "note", label: "Section: " + lock } : { k: "sec", label: "Section", opts: stockSecs(), def: S.view.name === "inventory" && stockSecs().indexOf(S.view.id) >= 0 ? S.view.id : "General" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
-              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, sec: v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
+              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, sec: lock || v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
               if (n > 0) s.hist.push({ date: TODAY, kind: "In", qty: n, by: S.user, byRole: S.role, note: "Starting amount" });
               F().stock.push(s); log("Stock item added: " + s.name + ", " + qtyTxt(n, s.unit));
             });
           },
           editItem: function (id) {
             var s = find(F().stock, id); if (!s || !canEdit()) return;
+            var lock = ctxSec();
             sheet("Edit " + s.name, function () {
-              return [{ k: "name", label: "Item name", req: true, def: s.name }, { k: "sec", label: "Section", opts: stockSecs(), def: secOf(s) }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
+              return [{ k: "name", label: "Item name", req: true, def: s.name }, lock ? { type: "note", label: "Section: " + secOf(s) } : { k: "sec", label: "Section", opts: stockSecs(), def: secOf(s) }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
               var diff = Math.round((n - Number(s.qty)) * 100) / 100;
               if (diff) hist(s).push({ date: TODAY, kind: diff > 0 ? "In" : "Out", qty: Math.abs(diff), by: S.user, byRole: S.role, note: "Count corrected" });
-              s.name = v.name.trim(); s.sec = v.sec; s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
+              s.name = v.name.trim(); if (!lock && v.sec) s.sec = v.sec; s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
               if (!S.online && !s._p) { s._p = true; PEND.push(s); }
               log("Stock item changed: " + s.name);
             });
@@ -2831,12 +2837,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (!canEdit()) return;
             var who = workerList();
             if (!who.length) { toast(S.role === "Owner" ? "Add a worker or manager first" : "Add a worker first"); return; }
-            sheet("Assign task", function () {
+            var lock = ctxSec();
+            sheet(lock ? "New task" : "Assign task", function () {
               return [{ k: "to", label: S.role === "Owner" ? "Give to" : "Give to worker", opts: who }, { k: "title", label: "Task name", req: true, ph: "e.g. Clean chicken house" },
-                { k: "cat", label: "Section", opts: TCATS.filter(function (c) { return c === "General" || hasAct(c) || c === cat; }), def: cat || "General" },
+                lock ? { type: "note", label: "Section: " + lock } : { k: "cat", label: "Section", opts: TCATS.filter(function (c) { return c === "General" || hasAct(c) || c === cat; }), def: cat || "General" },
                 { k: "due", label: "Due date", type: "date", def: TODAY, req: true }, { k: "time", label: "Due time", type: "time", def: "08:00" }, { k: "pri", label: "Priority", opts: PRI, def: "Normal" }, { k: "note", label: "Note (optional)", ph: "e.g. Use the new bedding" }];
             }, function (v) {
-              var t = mark({ id: nid("t"), title: v.title.trim(), cat: v.cat || "General", to: v.to, due: v.due, time: /^\d{2}:\d{2}$/.test(v.time || "") ? v.time : "08:00", pri: v.pri, note: String(v.note || "").trim(), done: false });
+              var t = mark({ id: nid("t"), title: v.title.trim(), cat: lock || v.cat || "General", to: v.to, due: v.due, time: /^\d{2}:\d{2}$/.test(v.time || "") ? v.time : "08:00", pri: v.pri, note: String(v.note || "").trim(), done: false });
               tasks().push(t); log("Task for " + t.to + ": " + t.title + ", due " + fmt(t.due));
             });
           },
@@ -2900,8 +2907,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             });
           },
           quickStock: function (sec) {
-            var st = F().stock.filter(function (s) { return !sec || secOf(s) === sec || secOf(s) === "General"; });
-            if (!st.length) { toast(sec ? "No " + sec + " or General stock yet" : "No stock items yet"); return; }
+            sec = sec || ctxSec();
+            var st = F().stock.filter(function (s) { return !sec || secOf(s) === sec; });
+            if (!st.length) { toast(sec ? "No " + sec + " stock yet" : "No stock items yet"); return; }
             var names = st.map(function (s) { return s.name + " (" + qtyTxt(s.qty, s.unit) + " left)"; });
             sheet("Use stock", function () {
               return [{ k: "s", label: "Item", opts: names }, { k: "n", label: "Amount used", type: "number", req: true }, { k: "note", label: "Used for", ph: "e.g. Batch B-002" }];
@@ -2919,6 +2927,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var n = notes()[i]; if (!n) return;
             READ[n.key] = true;
             (new Function("AR", n.act))(AR);
+          },
+          /* a notification opens its own section's list, whatever tab the user is on; General goes to More */
+          noteOpen: function (name, sec, fl) {
+            if (name === "tasks" && !canEdit()) { AR.myTasks(); return; }
+            var a = ACTS.filter(function (x) { return x[2] === sec && hasAct(sec); })[0], tab = a ? a[0] : "more";
+            if (name === "tasks") { S.taskF = fl || "All"; if (!a) S.taskSec = "All sections"; }
+            S.tab = tab; S.stack = [{ name: tab }]; S.view = { name: name }; render();
           },
           readAll: function () {
             notes().forEach(function (n) { READ[n.key] = true; });
