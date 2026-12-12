@@ -1363,12 +1363,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "r7", title: "Clean drinkers", type: "Feeding", date: "2026-11-05", link: "B-003", done: true }
             ],
             activity: [
-              { text: "Deaths: 4 birds in B-001", date: "2026-11-09" },
+              { text: "Deaths: 4 poultry in B-001", date: "2026-11-09" },
               { text: "Pest record: Fall armyworm on Maize", date: "2026-11-07" },
               { text: "Animal moved: G-008 to goat pen 2", date: "2026-11-04" },
               { text: "Chemical: Atrazine on Maize", date: "2026-11-03" },
 
-              { text: "Sale: 5 birds from B-003", date: "2026-11-01" }
+              { text: "Sale: 5 poultry from B-003", date: "2026-11-01" }
             ],
             workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "Tendai Moyo", role: "Manager", user: "tendai", phone: "+263 77 234 5678" }, { name: "Kuda Ncube", role: "Manager", phone: "+263 78 456 7890" }, { name: "Farai Chikore", role: "Worker", user: "farai", phone: "+263 71 345 6789" }, { name: "Rudo Sibanda", role: "Worker", phone: "+263 77 567 8901" }],
             tasks: [
@@ -1624,7 +1624,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* income this month: entries added by hand, plus poultry sales */
         function incomeRows() {
           var f = F(), rows = f.income.filter(function (r) { return thisMonth(r.date); }).slice();
-          f.batches.forEach(function (b) { b.sales.forEach(function (s) { if (thisMonth(s.date)) rows.push({ date: s.date, what: s.n + " birds from " + b.no, src: "Poultry sale", amount: s.price, by: s.by, added: s.added, _p: s._p }); }); });
+          f.batches.forEach(function (b) { b.sales.forEach(function (s) { if (thisMonth(s.date)) rows.push({ date: s.date, what: s.n + " poultry from " + b.no, src: "Poultry sale", amount: s.price, by: s.by, added: s.added, _p: s._p }); }); });
           return rows.sort(byDate);
         }
         function expenseRows() { return F().expenses.filter(function (r) { return thisMonth(r.date); }).sort(byDate); }
@@ -1753,7 +1753,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
         function secLine(sec) {
           var f = F();
-          if (sec === "Poultry") return plural(birdsAlive(), "bird alive", "birds alive");
+          if (sec === "Poultry") return plural(birdsAlive(), "poultry alive", "poultry alive");
           if (sec === "Livestock") return plural(f.animals.length, "animal", "animals");
           return plural(activeCrops().length, "active crop", "active crops");
         }
@@ -1865,13 +1865,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var f = F();
             var deadAll = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
             var sold = f.batches.reduce(function (t, b) { return t + sum(b.sales, "n"); }, 0);
-            return statCard([[num(birdsAlive()), "Birds alive now"], [num(deathsMonth()), "Dead this month"], [num(deadAll), "Dead since start"], [num(sold), "Birds sold"]], true,
-                plural(f.batches.length, "batch", "batches") + " · " + num(sum(f.batches, "start")) + " birds started") +
+            return statCard([[num(birdsAlive()), "Poultry alive"], [num(deathsMonth()), "Dead this month"], [num(deadAll), "Dead since start"], [num(sold), "Poultry sold"]], true,
+                plural(f.batches.length, "batch", "batches") + " · " + num(sum(f.batches, "start")) + " poultry started") +
               odRow("Poultry") + stockCard("Poultry") +
               secActions([["Report death", "AR.quickDeath()"]].concat(S.role === "Owner" ? [["Sale", "AR.quickSale()"]] : [], [["Use stock", "AR.quickStock('Poultry')"]]), "Poultry") +
               '<button class="x-btn x-add" onclick="AR.addBatch()">+ Add batch</button>' +
               (f.batches.length ? f.batches.map(function (b) {
-                return '<button class="x-card" onclick="AR.go(\'batch\',' + q(b.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(b.no) + '</span><span class="x-badge x-badge--green">' + esc(b.type) + '</span></span><span class="x-meta">' + esc(b.breed || "—") + " · <b>" + num(alive(b)) + "</b> birds alive · " + weeks(b) + " weeks old</span>" + syncMark(b) + "</button>";
+                return '<button class="x-card" onclick="AR.go(\'batch\',' + q(b.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(b.no) + '</span><span class="x-badge x-badge--green">' + esc(b.type) + '</span></span><span class="x-meta">' + esc(b.breed || "—") + " · <b>" + num(alive(b)) + "</b> poultry alive · " + weeks(b) + " weeks old</span>" + syncMark(b) + "</button>";
               }).join("") : '<p class="x-empty">No batches yet. Tap + Add batch</p>');
           },
 
@@ -1885,8 +1885,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 var late = !r.done && r.date < TODAY;
                 return '<li><input type="checkbox" class="x-check" aria-label="' + esc(r.vaccine) + ' done"' + (r.done ? " checked" : "") + ' onchange="AR.vacDone(' + q(b.id) + "," + i + ')"><div class="x-list__main"><span>' + esc(r.vaccine) + '</span><span class="x-meta">' + (r.done ? "Done" : "Not done") + "</span>" + syncMark(r) + '</div><span class="x-list__side' + (late ? " x-late" : "") + '">' + (late ? "Overdue<br>" : r.done ? "" : "Due<br>") + fmt(r.date) + "</span></li>";
               }), "No vaccinations yet.") +
-              h2("Deaths") + list(b.deaths.map(function (r) { return li(r.n + (r.n == 1 ? " bird" : " birds"), "Cause: " + esc(r.cause || "—"), fmt(r.date), r); }), "No deaths.") +
-              h2("Sales") + list(b.sales.map(function (r) { return S.role === "Owner" ? li(r.n + " birds · " + usd(r.price), usd(r.price / r.n) + " each", fmt(r.date), r) : li(r.n + " birds sold", "", fmt(r.date), r); }), "No sales yet.") +
+              h2("Deaths") + list(b.deaths.map(function (r) { return li(r.n + " poultry", "Cause: " + esc(r.cause || "—"), fmt(r.date), r); }), "No deaths.") +
+              h2("Sales") + list(b.sales.map(function (r) { return S.role === "Owner" ? li(r.n + " poultry · " + usd(r.price), usd(r.price / r.n) + " each", fmt(r.date), r) : li(r.n + " poultry sold", "", fmt(r.date), r); }), "No sales yet.") +
               delBtn("batch", b.id, "batch");
           },
 
@@ -1997,7 +1997,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var dead = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
             var byStage = STAGES.map(function (s) { return [s, f.crops.filter(function (c) { return c.stage === s; }).length]; }).filter(function (r) { return r[1]; });
             var byType = ["Cattle", "Goat", "Pig"].map(function (t) { return [t, f.animals.filter(function (a) { return a.type === t; }).length]; }).filter(function (r) { return r[1]; });
-            return h2("Birds") + '<div class="x-card"><div class="x-stat"><div><b>' + num(al) + "</b><span>Alive now</span></div><div><b>" + num(started) + "</b><span>Started</span></div><div><b>" + (started ? ((dead / started) * 100).toFixed(1) : "0") + '%</b><span>Deaths</span></div></div><span class="x-meta">' + num(dead) + " birds died, " + num(started - al - dead) + " sold.</span></div>" +
+            return h2("Poultry") + '<div class="x-card"><div class="x-stat"><div><b>' + num(al) + "</b><span>Alive now</span></div><div><b>" + num(started) + "</b><span>Started</span></div><div><b>" + (started ? ((dead / started) * 100).toFixed(1) : "0") + '%</b><span>Deaths</span></div></div><span class="x-meta">' + num(dead) + " died, " + num(started - al - dead) + " sold.</span></div>" +
               h2("Crops by stage") + bars(byStage, "Number of crops at each growth stage") +
               h2("Animals by type") + bars(byType, "Number of animals of each type") +
               '<button class="x-btn x-btn--wide" onclick="AR.toast(\'Report ready (demo)\')">Download report (PDF)</button>';
@@ -2097,7 +2097,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var groups = [
             ["Crops", f.crops.filter(function (c) { return has(c.name, c.variety, c.stage); }).map(function (c) { return row(cropName(c), c.field + " · " + c.stage, "AR.go('crop','" + c.id + "')"); })],
             ["Fields", f.crops.filter(function (c) { return has(c.field); }).map(function (c) { return row(c.field, cropName(c) + " · " + c.size + " ha", "AR.go('crop','" + c.id + "')"); })],
-            ["Poultry batches", f.batches.filter(function (b) { return has(b.no, b.type, b.breed); }).map(function (b) { return row(b.no + " " + b.type, (b.breed || "") + " · " + alive(b) + " birds", "AR.go('batch','" + b.id + "')"); })],
+            ["Poultry batches", f.batches.filter(function (b) { return has(b.no, b.type, b.breed); }).map(function (b) { return row(b.no + " " + b.type, (b.breed || "") + " · " + alive(b) + " poultry", "AR.go('batch','" + b.id + "')"); })],
             ["Animals", f.animals.filter(function (a) { return has(a.tag, a.type, a.breed, a.sex); }).map(function (a) { return row(a.tag + " " + a.type, (a.breed || "") + " · " + a.sex, "AR.go('animal','" + a.id + "')"); })]
           ].filter(function (g) { return g[1].length; });
           if (!groups.length) return '<p class="x-empty">No results for “' + esc(S.q) + "”.</p>";
@@ -2690,7 +2690,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var f = F(), pre = S.farm === "janhi" ? "B-" : "D-";
             sheet("Add batch", function () {
               return [{ k: "no", label: "Batch number", req: true, def: pre + String(f.batches.length + 1).padStart(3, "0") }, { k: "type", label: "Type", opts: ["Broilers", "Layers", "Road runners"] },
-                { k: "breed", label: "Breed", ph: "e.g. Cobb 500" }, { k: "start", label: "Number of birds", type: "number", req: true }, { k: "intro", label: "Date introduced", type: "date", def: TODAY, req: true }];
+                { k: "breed", label: "Breed", ph: "e.g. Cobb 500" }, { k: "start", label: "Number of poultry", type: "number", req: true }, { k: "intro", label: "Date introduced", type: "date", def: TODAY, req: true }];
             }, function (v) {
               var b = mark({ id: nid("b"), no: v.no.trim(), type: v.type, breed: v.breed.trim(), start: Math.round(Number(v.start)), intro: v.intro, feeding: [], vacc: [], deaths: [], sales: [] });
               f.batches.unshift(b); log("Batch added: " + b.no + ", " + b.start + " " + b.type);
@@ -2702,15 +2702,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               var t = v.type || "Feeding", base = [{ k: "type", label: "Type", opts: S.role === "Owner" ? ["Feeding", "Vaccination", "Death", "Sale"] : ["Feeding", "Vaccination", "Death"], re: true }];
               if (t === "Feeding") return base.concat([{ k: "feed", label: "Feed type", req: true, ph: "e.g. Grower pellets" }, { k: "times", label: "Times", req: true, ph: "e.g. 06:00, 17:00" }]);
               if (t === "Vaccination") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "vaccine", label: "Vaccine", req: true, ph: "e.g. Gumboro" }, { k: "done", label: "Status", opts: ["Not done", "Done"] }]);
-              if (t === "Death") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "cause", label: "Cause", ph: "e.g. Disease" }]);
-              return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
+              if (t === "Death") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "cause", label: "Cause", ph: "e.g. Disease" }]);
+              return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
             }, function (v) {
               var t = v.type, n = Math.round(Number(v.n));
-              if ((t === "Death" || t === "Sale") && (!(n > 0) || n > alive(b))) return "Enter 1 to " + alive(b) + " birds";
+              if ((t === "Death" || t === "Sale") && (!(n > 0) || n > alive(b))) return "Enter 1 to " + alive(b) + " poultry";
               if (t === "Feeding") { b.feeding.push(mark({ feed: v.feed, times: v.times })); log("Feeding plan: " + v.feed + " for " + b.no); }
               else if (t === "Vaccination") { b.vacc.push(mark({ date: v.date, vaccine: v.vaccine, done: v.done === "Done" })); log("Vaccination: " + v.vaccine + " for " + b.no); }
-              else if (t === "Death") { b.deaths.unshift(mark({ date: v.date, n: n, cause: v.cause })); log("Deaths: " + n + " birds in " + b.no); }
-              else { b.sales.unshift(mark({ date: v.date, n: n, price: Number(v.price) })); log("Sale: " + n + " birds from " + b.no); }
+              else if (t === "Death") { b.deaths.unshift(mark({ date: v.date, n: n, cause: v.cause })); log("Deaths: " + n + " poultry in " + b.no); }
+              else { b.sales.unshift(mark({ date: v.date, n: n, price: Number(v.price) })); log("Sale: " + n + " poultry from " + b.no); }
             });
           },
           addAnimal: function () {
@@ -2843,18 +2843,18 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
           /* quick actions */
           quickSale: function () {
-            var f = F(), kinds = (f.batches.length ? ["Birds from a batch"] : []).concat(INC_SRC);
+            var f = F(), kinds = (f.batches.length ? ["Poultry from a batch"] : []).concat(INC_SRC);
             sheet("Record a sale", function (v) {
               var k = v.kind || kinds[0], base = [{ k: "kind", label: "What was sold", opts: kinds, re: true }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }];
-              if (k === "Birds from a batch") return base.concat([{ k: "b", label: "Batch", opts: f.batches.map(function (b) { return b.no; }) }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
+              if (k === "Poultry from a batch") return base.concat([{ k: "b", label: "Batch", opts: f.batches.map(function (b) { return b.no; }) }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
               return base.concat([{ k: "what", label: "Details", req: true, ph: "e.g. Tomatoes, 40 crates" }, { k: "amount", label: "Amount (USD)", type: "number", req: true }]);
             }, function (v) {
               var k = v.kind || kinds[0];
-              if (k === "Birds from a batch") {
+              if (k === "Poultry from a batch") {
                 var b = f.batches.filter(function (x) { return x.no === (v.b || f.batches[0].no); })[0], n = Math.round(Number(v.n)), p = Number(v.price);
-                if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " birds";
+                if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " poultry";
                 if (!(p > 0)) return "Enter a price above 0";
-                b.sales.unshift(mark({ date: v.date, n: n, price: p })); log("Sale: " + n + " birds from " + b.no);
+                b.sales.unshift(mark({ date: v.date, n: n, price: p })); log("Sale: " + n + " poultry from " + b.no);
                 return;
               }
               var a = Number(v.amount); if (!(a > 0)) return "Enter an amount above 0";
@@ -2879,12 +2879,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var bs = F().batches;
             if (!bs.length) { toast("No poultry batches yet"); return; }
             var names = bs.map(function (b) { return b.no + " " + b.type; });
-            sheet("Report bird deaths", function () {
-              return [{ k: "b", label: "Batch", opts: names }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of birds", type: "number", req: true }, { k: "cause", label: "Cause (if known)", ph: "e.g. Disease" }];
+            sheet("Report poultry deaths", function () {
+              return [{ k: "b", label: "Batch", opts: names }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "cause", label: "Cause (if known)", ph: "e.g. Disease" }];
             }, function (v) {
               var b = bs[Math.max(0, names.indexOf(v.b))], n = Math.round(Number(v.n));
-              if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " birds";
-              b.deaths.unshift(mark({ date: v.date, n: n, cause: String(v.cause || "").trim() })); log("Deaths: " + n + " birds in " + b.no);
+              if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " poultry";
+              b.deaths.unshift(mark({ date: v.date, n: n, cause: String(v.cause || "").trim() })); log("Deaths: " + n + " poultry in " + b.no);
             });
           },
           quickAnimalRec: function () {
