@@ -1524,25 +1524,42 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           { user: "tendai", farm: "janhi", role: "Manager" },
           { user: "farai", farm: "janhi", role: "Worker" }
         ];
-        /* invites: the person sets their own password; a link works once and ends after 2 days */
-        var USED = {};
-        var INVITES = [], INV = { v: { user: "", pass: "", pass2: "" }, err: {} };
+        /* invite links, like a WhatsApp group link: one link per role per farm. Reset makes a new link and the old one stops working */
+        var INV = { v: { first: "", surname: "", phone: "", cc: "ZW", user: "", pass: "", pass2: "" }, err: {} };
         function b64e(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
         function b64d(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
-        function newCode() { var c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s; do { s = "AGR-"; for (var i = 0; i < 4; i++) s += c.charAt(Math.floor(Math.random() * c.length)); } while (INVITES.some(function (x) { return x.code === s; })); return s; }
-        function baseUrl() { try { var l = window.location; if (/^https?:$/.test(l.protocol) && !/^blob|about/.test(l.href)) return l.origin + l.pathname; } catch (e) {} return "https://eriagumbo.github.io/agriroot/"; }
-        function invData(iv) { return { c: iv.code, f: iv.farm, fn: iv.farmName, fa: iv.acts, r: iv.role, n: iv.first, s: iv.surname, p: iv.phone, b: iv.by, e: iv.exp }; }
-        function invLink(iv) { return baseUrl() + "?invite=" + b64e(invData(iv)); }
-        function invStatus(iv) { return iv.used ? "Joined" : iv.cancel ? "Cancelled" : iv.exp < TODAY ? "Expired" : "Waiting"; }
-        function invByCode(c) { c = String(c || "").trim().toUpperCase().replace(/\s+/g, ""); if (c && c.indexOf("AGR-") !== 0) c = "AGR-" + c.replace(/^AGR/, ""); return INVITES.filter(function (x) { return x.code === c; })[0]; }
-        function invMsg(iv) {
-          return "Hi " + iv.first + ", " + iv.by + " has invited you to join " + iv.farmName + " on AgriRoot as " + (iv.role === "Manager" ? "a Manager" : "a Worker") + ".\n\n" +
-            "Tap this link to set up your account:\n" + invLink(iv) + "\n\nOr open AgriRoot, tap \"Have an invite code?\" and type: " + iv.code + "\n\nThis invite works once and ends on " + fmt(iv.exp) + ".";
+        function baseUrl() { try { var l = window.location; if (/^https?:$/.test(l.protocol)) return l.origin + l.pathname; } catch (e) {} return "https://eriagumbo.github.io/agriroot/"; }
+        function lnk(k, role) { var f = DATA[k]; f.links = f.links || {}; return f.links[role] || (f.links[role] = { ver: 0 }); }
+        function linkCode(k, role, ver) {
+          var s = k + "|" + role + "|" + ver, x = 5381, c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", o = "AGR-";
+          x = 2166136261;
+          for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+          x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; x = Math.imul(x, 3266489917) >>> 0; x = (x ^ (x >>> 16)) >>> 0;
+          for (var j = 0; j < 4; j++) { o += c.charAt(x % c.length); x = Math.floor(x / c.length); }
+          return o;
         }
+        function curCode(k, role) { return linkCode(k, role, lnk(k, role).ver); }
+        function needOk(k) { return DATA[k].approve !== false; }
+        function linkData(k, role) { var f = DATA[k]; return { c: curCode(k, role), f: k, fn: f.name, fa: f.acts || [], r: role, b: S.user, a: needOk(k) ? 1 : 0 }; }
+        function linkUrl(k, role) { return baseUrl() + "?invite=" + b64e(linkData(k, role)); }
+        function linkMsg(k, role) {
+          return "Join " + DATA[k].name + " on AgriRoot as " + (role === "Manager" ? "a Manager" : "a Worker") + ".\n\nTap this link:\n" + linkUrl(k, role) +
+            "\n\nOr open AgriRoot, tap \"Have an invite code?\" and type: " + curCode(k, role);
+        }
+        function findCode(c) {
+          c = String(c || "").trim().toUpperCase().replace(/\s+/g, ""); if (c && c.indexOf("AGR-") !== 0) c = "AGR-" + c.replace(/^AGR/, "");
+          var hit = null;
+          Object.keys(DATA).forEach(function (k) { ["Manager", "Worker"].forEach(function (r) { if (!hit && curCode(k, r) === c) hit = linkData(k, r); }); });
+          if (hit) { var o = DATA[hit.f].workers.filter(function (w) { return w.role === "Owner"; })[0]; hit.b = o ? o.name : "The farm owner"; }
+          return hit;
+        }
+        function canLink(role) { return !!S.in && (S.role === "Owner" || (S.role === "Manager" && role === "Worker")); }
+        function pendingHere() { return F().workers.filter(function (w) { return w.pending && (S.role === "Owner" || w.role === "Worker"); }); }
         var CAN = {
-          Manager: ["Give tasks to workers", "Invite workers", "Record work and stock"],
+          Manager: ["Give tasks to workers", "Invite workers with your own link", "Record work and stock"],
           Worker: ["See your tasks and mark them done", "Record what you did", "Record stock you used"]
         };
+        function blankINV() { return { v: { first: "", surname: "", phone: "", cc: "ZW", user: "", pass: "", pass2: "" }, err: {} }; }
         function memberOf(u, k) { return MEMBERS.filter(function (m) { return m.user === u && m.farm === k; })[0]; }
         function roleOn(u, k) { var m = memberOf(u, k); return m ? m.role : null; }
         function offOn(u, k) { var f = DATA[k]; return !!(f && f.workers.some(function (w) { return w.user === u && w.off; })); }
@@ -1831,7 +1848,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function unread() { return notes().filter(function (n) { return !n.read; }).length; }
         function workerList() {
-          return F().workers.filter(function (w) { return !w.off && (w.role === "Worker" || (S.role === "Owner" && w.role === "Manager")); }).map(function (w) { return w.name; });
+          return F().workers.filter(function (w) { return !w.off && !w.pending && (w.role === "Worker" || (S.role === "Owner" && w.role === "Manager")); }).map(function (w) { return w.name; });
         }
 
         /* ---------- screens ---------- */
@@ -1977,7 +1994,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               (canEdit() ? item("✅", "Tasks", "AR.openTasks('All')", overdue().length ? overdue().length + " overdue" : "") : "") +
               item("🔔", "Notifications", "AR.go('notes')", unread() ? unread() + " new" : "") +
               item("🗓️", "Reminders", "AR.go('reminders')", n ? n + " due" : "") +
-              (S.role === "Owner" ? item("👥", "Team", "AR.go('workers')", f.workers.filter(function (w) { return w.role !== "Owner"; }).length + " people" + (INVITES.filter(function (iv) { return iv.farm === S.farm && invStatus(iv) === "Waiting"; }).length ? " · invites waiting" : "")) : S.role === "Manager" ? item("👥", "Workers", "AR.go('workers')", f.workers.filter(function (w) { return w.role === "Worker"; }).length + " workers") : "") +
+              (S.role === "Owner" ? item("👥", "Team", "AR.go('workers')", f.workers.filter(function (w) { return w.role !== "Owner"; }).length + " people" + (pendingHere().length ? " · " + pendingHere().length + " waiting" : "")) : S.role === "Manager" ? item("👥", "Workers", "AR.go('workers')", f.workers.filter(function (w) { return w.role === "Worker" && !w.pending; }).length + " workers" + (pendingHere().length ? " · " + pendingHere().length + " waiting" : "")) : "") +
               (S.role === "Owner" ? item("💵", "Finance", "AR.go('finance')", usd0(sum(incomeRows(), "amount") - sum(expenseRows(), "amount")) + " profit") : "") +
               item("📦", "Inventory", "AR.go('inventory')", lowStock().length ? lowStock().length + " low" : "") +
               (S.role === "Owner" ? item("📊", "Reports", "AR.go('reports')") : "") +
@@ -2018,19 +2035,22 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return own ? '<li><button onclick="AR.editMember(' + f.workers.indexOf(w) + ')" aria-label="Change ' + esc(w.name) + '">' + main + st + "</button></li>" : "<li>" + main + st + "</li>";
             }
             function group(r, label) {
-              var p = f.workers.filter(function (w) { return w.role === r; });
+              var p = f.workers.filter(function (w) { return w.role === r && !w.pending; });
               return h2(label, '<span class="x-badge">' + p.length + "</span>") + (p.length ? '<ul class="x-list' + (own ? " x-menu" : "") + '">' + p.map(row).join("") + "</ul>" : '<p class="x-empty">None yet.</p>');
             }
             var me = own ? [] : f.workers.filter(function (w) { return S.acct && w.user === S.acct.user; });
-            var invs = INVITES.filter(function (iv) { return iv.farm === S.farm && invStatus(iv) !== "Joined" && invStatus(iv) !== "Cancelled" && (own || iv.role === "Worker"); });
-            var invHTML = invs.length ? h2("Invites", '<span class="x-badge">' + invs.length + "</span>") + '<ul class="x-list x-menu">' + invs.map(function (iv) {
-              var st = invStatus(iv);
-              return '<li><button onclick="AR.invMenu(' + q(iv.code) + ')"><span class="x-list__main"><span>' + esc(iv.first + " " + iv.surname) + '</span><span class="x-meta">' + esc(iv.role + " · Code " + iv.code + " · " + (st === "Expired" ? "Ended " : "Ends ") + fmt(iv.exp)) + "</span></span>" +
-                '<span class="x-badge' + (st === "Waiting" ? " x-badge--amber" : " x-badge--red") + '">' + st + "</span></button></li>";
+            var pend = pendingHere();
+            var linkRows = (own ? ["Manager", "Worker"] : ["Worker"]).map(function (r) {
+              return '<li><button onclick="AR.linkSheet(' + q(r) + ')"><span aria-hidden="true">🔗</span><span class="x-list__main"><span>' + r + ' invite link</span><span class="x-meta">Code ' + curCode(S.farm, r) + " · Tap to send, copy or reset</span></span></button></li>";
+            }).join("");
+            var pendHTML = pend.length ? h2("Waiting to join", '<span class="x-badge x-badge--amber">' + pend.length + "</span>") + '<ul class="x-list">' + pend.map(function (w) {
+              var i = f.workers.indexOf(w);
+              return '<li><div class="x-list__main"><span>' + esc(w.name) + '</span><span class="x-meta">' + esc(w.role + " · @" + w.user + (w.phone ? " · " + w.phone : "")) + "</span>" +
+                '<div class="x-qa"><button class="x-btn" onclick="AR.approve(' + i + ')">Approve</button><button class="x-btn x-btn--ghost" onclick="AR.decline(' + i + ')">Decline</button></div></div></li>';
             }).join("") + "</ul>" : "";
-            return '<button class="x-btn x-add" onclick="AR.addWorker()">' + "+ Invite someone" + "</button>" + invHTML +
-              (own ? group("Manager", "Managers") : me.length ? h2("You") + '<ul class="x-list">' + me.map(row).join("") + "</ul>" : "") + group("Worker", "Workers") +
-              '<p class="x-note">' + (own ? "Invite someone and they set their own password. Tap a person to change their role or switch their account Off or On. A switched-off account cannot log in; its records are kept." : "Managers invite workers only. Only the farm owner can change or switch off an account.") + "</p>";
+            return h2("Invite links") + '<ul class="x-list x-menu">' + linkRows + "</ul>" + pendHTML +
+            (own ? group("Manager", "Managers") : me.length ? h2("You") + '<ul class="x-list">' + me.map(row).join("") + "</ul>" : "") + group("Worker", "Workers") +
+              '<p class="x-note">' + (own ? "Share an invite link, like a WhatsApp group link. People join with their own password. Tap a person to change their role or switch their account Off or On. A switched-off account cannot log in; its records are kept." : "Your link invites workers only. Only the farm owner can change or switch off an account.") + "</p>";
           },
 
           reports: function () {
@@ -2280,29 +2300,35 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function inviteHTML() {
           var d = S.inv, e = INV.err;
           function back(t, msg) { return '<div class="x-login x-login--photo">' + band(t) + '<div class="x-sheetcard"><div class="x-card"><p>' + msg + '</p></div><button type="button" class="x-btn x-btn--wide" onclick="AR.screen(\'welcome\')">OK</button></div></div>'; }
-          if (!d || !d.c || !d.r) return back("Invite not working", "This invite link is broken. Ask the person who sent it for a new one.");
-          var local = invByCode(d.c);
-          if ((local && local.used) || USED[d.c]) return back("Invite already used", "This invite has already been used to make an account. Log in instead, or ask " + esc(d.b) + " for a new link.");
-          if ((local && local.cancel)) return back("Invite cancelled", esc(d.b) + " cancelled this invite. Ask them for a new link.");
-          if (d.e < TODAY) return back("Invite has ended", "This invite ended on " + esc(fmt(d.e)) + ". Ask " + esc(d.b) + " to send a new link.");
+          if (!d || !d.c || !d.r || !d.f) return back("Invite not working", "This invite link is broken. Ask the person who sent it for the link again.");
+          if (DATA[d.f] && DATA[d.f].name === d.fn && curCode(d.f, d.r) !== d.c) return back("Link was reset", "This invite link no longer works. Ask " + esc(d.b) + " for the new link.");
           function pf(id, k, label, type, help, ac) {
             var bad = e[k] ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : "";
-            var pw = type === "password";
-            return '<div class="x-field"><label for="' + id + '">' + label + "</label>" + (pw ? '<div class="x-pw">' : "") +
-              '<input id="' + id + '" data-inv="' + k + '"' + (pw ? ' data-eye="iv" type="' + (SHOW.iv ? "text" : "password") + '"' : ' type="text" autocapitalize="none"') + ' autocomplete="' + ac + '" value="' + esc(INV.v[k]) + '" onkeydown="AR.enterInv(event)"' + bad + ">" +
-              (pw ? eyeBtn("iv") + "</div>" : "") + (help ? '<span class="x-meta">' + help + "</span>" : "") + (e[k] ? '<p class="x-err" id="' + id + '-err">' + esc(e[k]) + "</p>" : "") + "</div>";
+            var pw = type === "password", tel = type === "tel";
+            return '<div class="x-field"><label for="' + id + '">' + label + "</label>" + (pw ? '<div class="x-pw">' : tel ? '<div class="x-tel">' + ccBox('data-inv="cc"', INV.v.cc) : "") +
+              '<input id="' + id + '" data-inv="' + k + '"' + (pw ? ' data-eye="iv" type="' + (SHOW.iv ? "text" : "password") + '"' : tel ? ' type="tel" inputmode="tel" placeholder="77 123 4567"' : ' type="text"' + (k === "user" ? ' autocapitalize="none"' : "")) + ' autocomplete="' + ac + '" value="' + esc(INV.v[k]) + '" onkeydown="AR.enterInv(event)"' + bad + ">" +
+              (pw ? eyeBtn("iv") + "</div>" : tel ? "</div>" : "") + (help ? '<span class="x-meta">' + help + "</span>" : "") + (e[k] ? '<p class="x-err" id="' + id + '-err">' + esc(e[k]) + "</p>" : "") + "</div>";
           }
-          return '<div class="x-login x-login--photo">' + band("You're invited", d.fn) + '<div class="x-sheetcard">' +
-            '<div class="x-card"><span class="x-card__title">Hi ' + esc(d.n) + ". " + esc(d.b) + " invited you to join " + esc(d.fn) + " as a " + esc(d.r) + ".</span>" +
-            '<span class="x-meta">As a ' + esc(d.r) + " you can:</span><ul class=\"x-can\">" + (CAN[d.r] || CAN.Worker).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
-            '<span class="x-meta">You will only see your own part of the farm. This invite works once and ends on ' + esc(fmt(d.e)) + ".</span></div>" +
+          return '<div class="x-login x-login--photo">' + band("Join " + d.fn, "as a " + d.r) + '<div class="x-sheetcard">' +
+            '<div class="x-card"><span class="x-card__title">' + esc(d.b) + " invited you to join " + esc(d.fn) + " as a " + esc(d.r) + ".</span>" +
+            '<span class="x-meta">As a ' + esc(d.r) + ' you can:</span><ul class="x-can">' + (CAN[d.r] || CAN.Worker).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+            '<span class="x-meta">You will only see your own part of the farm.' + (d.a ? " The owner or a manager will approve you before you can start." : "") + "</span></div>" +
             '<div class="x-card x-form" role="group" aria-label="Make your account">' +
+            pf("iv0", "first", "First name", "text", "", "given-name") + pf("iv9", "surname", "Surname", "text", "", "family-name") +
+            pf("ivp", "phone", "Phone number", "tel", "", "tel-national") +
             pf("iv1", "user", "Choose a username", "text", "No spaces. You will use it to log in.", "username") +
             pf("iv2", "pass", "Choose your password", "password", "At least 6 characters. Only you will know it.", "new-password") +
             pf("iv3", "pass2", "Confirm password", "password", "", "new-password") +
-            '<button type="button" class="x-btn x-btn--wide" onclick="AR.joinInv()">Make my account</button></div>' +
-            '<p class="x-note">Demo: this opens the sample farm. In the real app, each link works only once, on any phone.</p>' +
+            '<button type="button" class="x-btn x-btn--wide" onclick="AR.joinInv()">Join farm</button></div>' +
             '<button type="button" class="x-linkbtn" onclick="AR.screen(\'login\')">I already have an account. Log in</button></div></div>';
+        }
+        function waitHTML() {
+          var a = S.waitAcct, f = a && DATA[a.farm];
+          return '<div class="x-login x-login--photo">' + band("Waiting for approval", f ? f.name : "") + '<div class="x-sheetcard"><div class="x-card"><span class="x-card__title">Thanks, ' + esc(a ? a.first : "") + ". Your request to join was sent.</span>" +
+            '<span class="x-meta">The owner' + (a && a.role === "Worker" ? " or a manager" : "") + " must approve you. Then log in with your username and password.</span></div>" +
+            '<button type="button" class="x-btn x-btn--wide" onclick="AR.demoOk()">Demo: pretend I was approved</button>' +
+            '<p class="x-note">Demo only. In the real app the approval arrives on your phone by itself.</p>' +
+            '<button type="button" class="x-linkbtn" onclick="AR.screen(\'login\')">Go to log in</button></div></div>';
         }
         function setpwHTML() {
           var a = PW.acct, e = PW.err;
@@ -2342,6 +2368,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           return e;
         }
         function startSession(a) {
+          if (a.pending) { toast("Waiting for approval"); return false; }
           if (isOff(a)) { toast(OFFMSG); return false; }
           if (a.mustChange) { PW = { v: { p1: "", p2: "" }, err: {}, acct: a, rem: false }; S.in = false; S.screen = "setpw"; render(); return false; }
           S.acct = a; S.farm = a.farm; S.role = roleOn(a.user, a.farm) || a.role; S.user = fullName(a); S.pick = false;
@@ -2355,7 +2382,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (S.in && S.howto) { app.innerHTML = slidesHTML(); return; }
           if (!S.in) {
             var ol = app.querySelector(".x-login"), st = keep && ol ? ol.scrollTop : 0;
-            app.innerHTML = S.screen === "invite" ? inviteHTML() : S.screen === "setpw" && PW.acct ? setpwHTML() : S.screen === "signup" ? signupHTML() : S.screen === "login" ? loginHTML() : S.screen === "slides" ? slidesHTML() : welcomeHTML();
+            app.innerHTML = S.screen === "invite" ? inviteHTML() : S.screen === "wait" && S.waitAcct ? waitHTML() : S.screen === "setpw" && PW.acct ? setpwHTML() : S.screen === "signup" ? signupHTML() : S.screen === "login" ? loginHTML() : S.screen === "slides" ? slidesHTML() : welcomeHTML();
             var nl = app.querySelector(".x-login"); if (nl) nl.scrollTop = st;
             return;
           }
@@ -2520,6 +2547,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             }
             if (isOff(a)) {
               le.textContent = OFFMSG; le.hidden = false;
+              return;
+            }
+            if (a.pending) {
+              le.textContent = "Waiting for approval. Ask the farm owner or a manager to approve you."; le.hidden = false;
               return;
             }
             var rem = document.getElementById("lrem"), remember = !!(rem && rem.checked);
@@ -2822,75 +2853,69 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               log("Reminder added: " + v.title.trim() + " on " + fmt(v.date));
             });
           },
-          addWorker: function () {
-            if (!canEdit()) return;
-            var f = F(), own = S.role === "Owner";
-            sheet("Invite someone", function () {
-              return [{ k: "first", label: "First name", req: true, ph: "e.g. Chipo" }, { k: "surname", label: "Surname", req: true, ph: "e.g. Moyo" },
-                { k: "phone", label: "Phone (for WhatsApp or SMS)", type: "phone", req: true },
-                { k: "role", label: "Role", opts: own ? ["Manager", "Worker"] : ["Worker"] },
-                { type: "note", label: "They choose their own username and password. You will never see their password. The link works once and ends after 2 days." }];
-            }, function (v) {
-              var role = own && v.role === "Manager" ? "Manager" : "Worker";
-              var x = phoneErr(v.phone); if (x) return x;
-              var iv = { code: newCode(), farm: S.farm, farmName: f.name, acts: acts(), role: role, first: v.first.trim(), surname: v.surname.trim(), phone: phoneJoin(v.phone_cc, v.phone), by: S.user, byRole: S.role, exp: addDays(TODAY, 2), made: TODAY };
-              INVITES.push(iv);
-              log("Team: invite sent to " + iv.first + " " + iv.surname + " as " + role);
-              return { msg: "Invite ready", then: function () { AR.shareInv(iv.code); } };
-            });
-          },
-          shareInv: function (code) {
-            var iv = invByCode(code); if (!iv) return;
-            ask("Send invite", '<h2>Invite ready for ' + esc(iv.first) + "</h2>" +
-              '<p class="x-meta">Send this to ' + esc(iv.first) + ". It works once and ends on " + esc(fmt(iv.exp)) + ".</p>" +
-              '<div class="x-card x-inv"><span class="x-meta">Invite code</span><span class="x-code">' + esc(iv.code) + '</span><input readonly aria-label="Invite link" value="' + esc(invLink(iv)) + '" onfocus="this.select()"></div>' +
-              '<div class="x-invbtns"><button type="button" class="x-btn x-btn--wide" onclick="AR.sendInv(' + q(iv.code) + ",'wa')\">Send on WhatsApp</button>" +
-              '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.sendInv(' + q(iv.code) + ",'sms')\">Send by SMS</button>" +
-              '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.copyInv(' + q(iv.code) + ')">Copy link</button>' +
-              '<button type="button" class="x-linkbtn" onclick="AR.tryInv(' + q(iv.code) + ')">Try it on this phone</button>' +
+          addWorker: function () { if (canEdit()) AR.go("workers"); },
+          linkSheet: function (role) {
+            if (!canLink(role)) return;
+            var k = S.farm, own = S.role === "Owner";
+            ask(role + " invite link", '<h2>' + role + " invite link</h2>" +
+              '<p class="x-meta">Anyone with this link can ask to join ' + esc(F().name) + " as a " + role + ". Only share it with people you trust.</p>" +
+              '<div class="x-card x-inv"><span class="x-meta">Invite code</span><span class="x-code">' + curCode(k, role) + '</span><input readonly aria-label="Invite link" value="' + esc(linkUrl(k, role)) + '" onfocus="this.select()"></div>' +
+              (own ? '<label class="x-swrow" style="margin-top:8px"><span class="x-list__main"><span>Approve new people</span><span class="x-meta">On: you or a manager approve each person before they can log in.</span></span><input type="checkbox" role="switch" class="x-switch"' + (needOk(k) ? " checked" : "") + ' onchange="AR.setApprove(this.checked,' + q(role) + ')"></label>' : "") +
+              '<div class="x-invbtns"><button type="button" class="x-btn x-btn--wide" onclick="AR.sendLink(' + q(role) + ",'wa')\">Send on WhatsApp</button>" +
+              '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.copyLink(' + q(role) + ')">Copy link</button>' +
+              '<button type="button" class="x-btn x-btn--danger x-btn--wide" onclick="AR.resetAsk(' + q(role) + ')">Reset link</button>' +
+              '<button type="button" class="x-linkbtn" onclick="AR.tryLink(' + q(role) + ')">Try it on this phone</button>' +
               '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.closeSheet()">Done</button></div>');
           },
-          sendInv: function (code, how) {
-            var iv = invByCode(code); if (!iv) return;
-            var t = encodeURIComponent(invMsg(iv)), d = iv.phone.replace(/\D/g, "");
-            var url = how === "wa" ? "https://wa.me/" + d + "?text=" + t : "sms:+" + d + "?body=" + t;
-            try { if (how === "wa") window.open(url, "_blank", "noopener"); else window.location.href = url; } catch (e) { toast("Could not open. Use Copy link."); }
+          setApprove: function (on, role) { if (S.role !== "Owner") return; F().approve = !!on; log("Team: approve new people turned " + (on ? "on" : "off")); AR.linkSheet(role); toast(on ? "New people need approval" : "New people join straight away"); },
+          sendLink: function (role) {
+            if (!canLink(role)) return;
+            var url = "https://wa.me/?text=" + encodeURIComponent(linkMsg(S.farm, role));
+            try { window.open(url, "_blank", "noopener"); } catch (e) { toast("Could not open WhatsApp. Use Copy link."); }
           },
-          copyInv: function (code) {
-            var iv = invByCode(code); if (!iv) return;
-            var txt = invMsg(iv);
+          copyLink: function (role) {
+            if (!canLink(role)) return;
+            var txt = linkMsg(S.farm, role);
             function fall() { var i = document.querySelector("#sh .x-inv input"); if (i) { i.focus(); i.select(); } toast("Press and hold the link to copy it"); }
-            try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast("Invite copied. Paste it in any chat."); }, fall); else fall(); } catch (e) { fall(); }
+            try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast("Link copied. Paste it in any chat."); }, fall); else fall(); } catch (e) { fall(); }
           },
-          tryInv: function (code) {
-            var iv = invByCode(code); if (!iv) return;
+          resetAsk: function (role) {
+            ask("Reset link?", '<div class="x-ask"><h2>Reset the ' + role + " link?</h2><p class=\"x-meta\">The old link and code stop working. People already on the farm stay.</p></div>" +
+              btns(["Cancel", "AR.linkSheet(" + q(role) + ")"], ["Reset", "AR.resetLink(" + q(role) + ")"]));
+          },
+          resetLink: function (role) {
+            if (!canLink(role)) return;
+            lnk(S.farm, role).ver += 1; log("Team: " + role + " invite link reset");
+            render(true); AR.linkSheet(role); toast("New link made. The old one no longer works.");
+          },
+          tryLink: function (role) {
+            if (!canLink(role)) return;
+            var d = linkData(S.farm, role);
             clearTimeout(FPT); LATER = null; SHEET = null; drawSheet();
             S.howto = false; S.in = false; S.acct = null; S.pick = false;
-            S.inv = invData(iv); INV = { v: { user: "", pass: "", pass2: "" }, err: {} }; S.screen = "invite"; render();
-            toast("Logged out. This is what " + iv.first + " sees.");
+            S.inv = d; INV = blankINV(); S.screen = "invite"; render();
+            toast("Logged out. This is what a new " + role.toLowerCase() + " sees.");
           },
-          invMenu: function (code) {
-            var iv = invByCode(code); if (!iv) return;
-            var st = invStatus(iv);
-            ask("Invite for " + iv.first, '<h2>Invite for ' + esc(iv.first + " " + iv.surname) + "</h2>" +
-              '<p class="x-meta">' + esc(iv.role) + " · Code " + esc(iv.code) + " · " + (st === "Expired" ? "Ended " : "Ends ") + esc(fmt(iv.exp)) + "</p>" +
-              '<div class="x-invbtns">' + (st === "Waiting" ? '<button type="button" class="x-btn x-btn--wide" onclick="AR.shareInv(' + q(iv.code) + ')">Send again</button>' : "") +
-              '<button type="button" class="x-btn ' + (st === "Waiting" ? "x-btn--ghost " : "") + 'x-btn--wide" onclick="AR.renewInv(' + q(iv.code) + ')">Make a new link</button>' +
-              '<button type="button" class="x-btn x-btn--danger x-btn--wide" onclick="AR.cancelInv(' + q(iv.code) + ')">Cancel invite</button>' +
-              '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.closeSheet()">Close</button></div>');
+          approve: function (i) {
+            var f = F(), w = f.workers[i]; if (!w || !w.pending || !(S.role === "Owner" || w.role === "Worker")) return;
+            delete w.pending; var a = findAcct(w.user); if (a) delete a.pending;
+            log("Team: " + w.name + " approved as " + w.role);
+            render(true); toast(w.name + " can now log in");
           },
-          renewInv: function (code) {
-            var old = invByCode(code); if (!old) return;
-            old.cancel = true;
-            var iv = {}; Object.keys(old).forEach(function (k) { iv[k] = old[k]; });
-            delete iv.cancel; iv.code = newCode(); iv.exp = addDays(TODAY, 2); iv.made = TODAY; iv.by = S.user; iv.byRole = S.role;
-            INVITES.push(iv); log("Team: new invite link for " + iv.first + " " + iv.surname + ". The old link no longer works");
-            render(true); AR.shareInv(iv.code);
+          decline: function (i) {
+            var f = F(), w = f.workers[i]; if (!w || !w.pending || !(S.role === "Owner" || w.role === "Worker")) return;
+            f.workers.splice(i, 1);
+            ACCOUNTS = ACCOUNTS.filter(function (a) { return !(a.user === w.user && a.pending); });
+            MEMBERS = MEMBERS.filter(function (m) { return !(m.user === w.user && m.farm === S.farm); });
+            log("Team: " + w.name + " declined");
+            render(true); toast("Declined");
           },
-          cancelInv: function (code) {
-            var iv = invByCode(code); if (!iv) return;
-            iv.cancel = true; log("Team: invite for " + iv.first + " " + iv.surname + " cancelled");
-            SHEET = null; drawSheet(); render(true); toast("Invite cancelled. The link no longer works.");
+          demoOk: function () {
+            var a = S.waitAcct; if (!a) return;
+            var f = DATA[a.farm]; delete a.pending;
+            f.workers.forEach(function (w) { if (w.user === a.user) delete w.pending; });
+            f.activity.unshift({ text: "Team: " + fullName(a) + " approved as " + a.role, date: TODAY, by: "Owner", byRole: "Owner", added: TODAY });
+            S.waitAcct = null; startSession(a); toast("Approved. Welcome, " + a.first);
           },
           codeAsk: function () {
             ask("Have an invite code?", '<h2>Have an invite code?</h2><p class="x-meta">Type the code from your invite message, like AGR-4K7P.</p>' +
@@ -2902,36 +2927,41 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           codeGo: function () {
             var i = document.getElementById("ivc"), er = document.getElementById("ivc-err"), v = i ? i.value : "";
             if (!String(v).trim()) { er.textContent = "Enter your invite code"; er.hidden = false; return; }
-            var iv = invByCode(v);
-            if (!iv) { er.textContent = "Code not found. Check it, or tap the link in your invite message."; er.hidden = false; return; }
+            var d = findCode(v);
+            if (!d) { er.textContent = "Code not found. Check it, or tap the link in your invite message."; er.hidden = false; return; }
             SHEET = null; drawSheet();
-            S.inv = invData(iv); INV = { v: { user: "", pass: "", pass2: "" }, err: {} }; S.screen = "invite"; render();
+            S.inv = d; INV = blankINV(); S.screen = "invite"; render();
           },
           enterInv: function (e) { if (e && e.key === "Enter") { e.preventDefault(); AR.joinInv(); } },
           joinInv: function () {
             var d = S.inv; if (!d) return;
             document.querySelectorAll("#app [data-inv]").forEach(function (el) { INV.v[el.getAttribute("data-inv")] = el.value; });
-            var v = INV.v, e = {}, u = String(v.user || "").trim();
+            var v = INV.v, e = {}, u = String(v.user || "").trim(), x;
+            if (!String(v.first).trim()) e.first = "Enter your first name";
+            if (!String(v.surname).trim()) e.surname = "Enter your surname";
+            if ((x = phoneErr(v.phone))) e.phone = x;
             if (!u) e.user = "Choose a username"; else if (/\s/.test(u)) e.user = "No spaces in the username"; else if (findAcct(u)) e.user = "This username is taken";
             if (!v.pass) e.pass = "Choose a password"; else if (v.pass.length < 6) e.pass = "Use at least 6 characters";
             if (!v.pass2) e.pass2 = "Confirm your password"; else if (v.pass && v.pass2 !== v.pass) e.pass2 = "Passwords do not match";
             INV.err = e;
-            if (Object.keys(e).length) { render(true); var f = document.querySelector('#app [aria-invalid="true"]'); if (f) f.focus({ preventScroll: true }); return; }
+            if (Object.keys(e).length) { render(true); var ff = document.querySelector('#app [aria-invalid="true"]'); if (ff) ff.focus({ preventScroll: true }); return; }
             var key = d.f;
             if (!DATA[key] || DATA[key].name !== d.fn) {
               key = DATA[key] ? nid("f") : key;
-              DATA[key] = { name: d.fn, location: "", country: "", acts: (d.fa && d.fa.length ? d.fa : ACT_NAMES).slice(), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [{ name: d.b, role: "Owner" }], tasks: [], income: [], expenses: [], stock: [] };
+              DATA[key] = { name: d.fn, location: "", country: "", acts: (d.fa && d.fa.length ? d.fa : ACT_NAMES).slice(), approve: !!d.a, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [{ name: d.b, role: "Owner" }], tasks: [], income: [], expenses: [], stock: [] };
             }
-            var role = d.r === "Manager" ? "Manager" : "Worker", name = (d.n + " " + d.s).trim();
-            var a = { user: u, pass: v.pass, first: d.n, surname: d.s, role: role, age: "", gender: "", email: "", phone: d.p || "", nid: "", farm: key };
+            var role = d.r === "Manager" ? "Manager" : "Worker", first = v.first.trim(), sur = v.surname.trim(), name = (first + " " + sur).trim(), ph = phoneJoin(v.cc, v.phone);
+            var wait = !!d.a;
+            var a = { user: u, pass: v.pass, first: first, surname: sur, role: role, age: "", gender: "", email: "", phone: ph, nid: "", farm: key };
+            if (wait) a.pending = true;
             ACCOUNTS.push(a); MEMBERS.push({ user: u, farm: key, role: role });
-            DATA[key].workers.push({ name: name, phone: d.p || "", role: role, user: u, by: d.b, byRole: "", added: TODAY });
-            DATA[key].activity.unshift({ text: "Team: " + name + " joined as " + role + " (invited by " + d.b + ")", date: TODAY, by: name, byRole: role, added: TODAY });
-            var local = invByCode(d.c); if (local) { local.used = true; local.usedBy = u; }
-            USED[d.c] = true;
-            try { if (window.history && history.replaceState && /invite=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (x) {}
-            S.inv = null; INV = { v: { user: "", pass: "", pass2: "" }, err: {} }; SHOW.iv = false;
-            startSession(a); toast("Welcome, " + d.n);
+            var w = { name: name, phone: ph, role: role, user: u, by: name, byRole: role, added: TODAY }; if (wait) w.pending = true;
+            DATA[key].workers.push(w);
+            DATA[key].activity.unshift({ text: "Team: " + name + (wait ? " asked to join as " : " joined as ") + role + " with the invite link", date: TODAY, by: name, byRole: role, added: TODAY });
+            try { if (window.history && history.replaceState && /invite=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (y) {}
+            S.inv = null; INV = blankINV(); SHOW.iv = false;
+            if (wait) { S.waitAcct = a; S.screen = "wait"; render(); return; }
+            startSession(a); toast("Welcome, " + first);
           },
           editMember: function (i) {
             if (S.role !== "Owner") return;
