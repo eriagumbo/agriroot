@@ -1528,7 +1528,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var INV = { v: { first: "", surname: "", phone: "", cc: "ZW", user: "", pass: "", pass2: "" }, err: {} };
         function b64e(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
         function b64d(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
-        function baseUrl() { try { var l = window.location; if (/^https?:$/.test(l.protocol)) return l.origin + l.pathname; } catch (e) {} return "https://eriagumbo.github.io/agriroot/"; }
+        function baseUrl() { return "https://eriagumbo.github.io/agriroot/"; }
         function lnk(k, role) { var f = DATA[k]; f.links = f.links || {}; return f.links[role] || (f.links[role] = { ver: 0 }); }
         function linkCode(k, role, ver) {
           var s = k + "|" + role + "|" + ver, x = 5381, c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", o = "AGR-";
