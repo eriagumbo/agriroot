@@ -1544,7 +1544,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function linkUrl(k, role) { return baseUrl() + "?invite=" + b64e(linkData(k, role)); }
         function linkMsg(k, role) {
           return "Join " + DATA[k].name + " on AgriRoot as " + (role === "Manager" ? "a Manager" : "a Worker") + ".\n\nTap this link:\n" + linkUrl(k, role) +
-            "\n\nOr open AgriRoot, tap \"Have an invite code?\" and type: " + curCode(k, role);
+            "";
         }
         function findCode(c) {
           c = String(c || "").trim().toUpperCase().replace(/\s+/g, ""); if (c && c.indexOf("AGR-") !== 0) c = "AGR-" + c.replace(/^AGR/, "");
@@ -2041,7 +2041,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var me = own ? [] : f.workers.filter(function (w) { return S.acct && w.user === S.acct.user; });
             var pend = pendingHere();
             var linkRows = (own ? ["Manager", "Worker"] : ["Worker"]).map(function (r) {
-              return '<li><button onclick="AR.linkSheet(' + q(r) + ')"><span aria-hidden="true">🔗</span><span class="x-list__main"><span>' + r + ' invite link</span><span class="x-meta">Code ' + curCode(S.farm, r) + " · Tap to send, copy or reset</span></span></button></li>";
+              return '<li><button onclick="AR.linkSheet(' + q(r) + ')"><span aria-hidden="true">🔗</span><span class="x-list__main"><span>' + r + ' invite link</span><span class="x-meta">Tap to send, copy or reset</span></span></button></li>';
             }).join("");
             var pendHTML = pend.length ? h2("Waiting to join", '<span class="x-badge x-badge--amber">' + pend.length + "</span>") + '<ul class="x-list">' + pend.map(function (w) {
               var i = f.workers.indexOf(w);
@@ -2214,7 +2214,6 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<button type="button" class="x-wbtn x-wbtn--solid x-rise" style="--d:260ms" onclick="AR.screen(\'login\')">Sign in</button>' +
             '<button type="button" class="x-wbtn x-wbtn--glass x-rise" style="--d:340ms" onclick="AR.screen(\'signup\')">Create an account</button>' +
             '<p class="x-welcome__note x-rise" style="--d:400ms">For farm owners. Your team gets an invite link from you.</p>' +
-            '<button type="button" class="x-wbtn x-wbtn--glass x-rise" style="--d:460ms" onclick="AR.codeAsk()">Have an invite code?</button>' +
             '</div></div><p class="x-welcome__foot">© 2026 AgriRoot Technologies</p></div>';
         }
         /* intro slides, one set per role, shown once after each person's first log in */
@@ -2254,7 +2253,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.other()">Use another account</button></div>' : "";
           var fp = sv && SAVED.fp ? '<div class="x-fp-wrap"><button type="button" class="x-fp" onclick="AR.fpLogin()"><span class="x-fp__icon">' + ICON.fp + "</span>Log in with fingerprint</button>" +
             '<p class="x-note">Demo only: the real app will use the phone\'s fingerprint sensor.</p></div>' : "";
-          if (card) return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + back + fp + '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button><button type="button" class="x-linkbtn" onclick="AR.codeAsk()">Have an invite code?</button></div></div>';
+          if (card) return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + back + fp + '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button></div></div>';
           return '<div class="x-login x-login--photo">' + band("Log in") + '<div class="x-sheetcard">' + fp +
             '<div class="x-card x-form" role="group" aria-label="Log in">' +
             '<div class="x-field"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" placeholder="e.g. janhi" onkeydown="AR.enterLogin(event)"></div>' +
@@ -2262,7 +2261,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<label class="x-agree"><input type="checkbox" class="x-check" id="lrem">Remember me</label>' +
             '<p class="x-err" id="lerr" role="alert" hidden></p>' +
             '<button class="x-btn x-btn--wide" type="button" id="loginBtn" onclick="AR.login()">Log in</button></div>' +
-            '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button><button type="button" class="x-linkbtn" onclick="AR.codeAsk()">Have an invite code?</button></div></div>';
+            '<button type="button" class="x-linkbtn" onclick="AR.screen(\'signup\')">New farm owner? Create farm</button></div></div>';
         }
         function suErr(k) { var e = SU.err[k]; return e ? '<p class="x-err" id="su-' + k + '-err">' + esc(e) + "</p>" : ""; }
         function suBad(k) { return SU.err[k] ? ' aria-invalid="true" aria-describedby="su-' + k + '-err"' : ""; }
@@ -2859,7 +2858,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var k = S.farm, own = S.role === "Owner";
             ask(role + " invite link", '<h2>' + role + " invite link</h2>" +
               '<p class="x-meta">Anyone with this link can ask to join ' + esc(F().name) + " as a " + role + ". Only share it with people you trust.</p>" +
-              '<div class="x-card x-inv"><span class="x-meta">Invite code</span><span class="x-code">' + curCode(k, role) + '</span><input readonly aria-label="Invite link" value="' + esc(linkUrl(k, role)) + '" onfocus="this.select()"></div>' +
+              '<div class="x-card x-inv"><span class="x-meta">Invite link</span><input readonly aria-label="Invite link" value="' + esc(linkUrl(k, role)) + '" onfocus="this.select()"></div>' +
               (own ? '<label class="x-swrow" style="margin-top:8px"><span class="x-list__main"><span>Approve new people</span><span class="x-meta">On: you or a manager approve each person before they can log in.</span></span><input type="checkbox" role="switch" class="x-switch"' + (needOk(k) ? " checked" : "") + ' onchange="AR.setApprove(this.checked,' + q(role) + ')"></label>' : "") +
               '<div class="x-invbtns"><button type="button" class="x-btn x-btn--wide" onclick="AR.sendLink(' + q(role) + ",'wa')\">Send on WhatsApp</button>" +
               '<button type="button" class="x-btn x-btn--ghost x-btn--wide" onclick="AR.copyLink(' + q(role) + ')">Copy link</button>' +
