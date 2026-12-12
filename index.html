@@ -1397,11 +1397,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "s1", name: "Broiler starter feed", type: "Feed", sec: "Poultry", qty: 25, unit: "bags", min: 10 },
               { id: "s2", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 6, unit: "bags", min: 10 },
               { id: "s3", name: "Compound D fertiliser", type: "Fertiliser", sec: "Crops", qty: 40, unit: "bags", min: 15 },
-              { id: "s4", name: "Newcastle vaccine", type: "Medicine", sec: "Poultry", qty: 3, unit: "units", min: 8 },
+              { id: "s4", name: "Newcastle vaccine", type: "Vaccines and medicine", sec: "Poultry", qty: 3, unit: "units", min: 8 },
               { id: "s5", name: "Diesel", type: "Fuel", sec: "General", qty: 20, unit: "litres", min: 30 },
               { id: "s6", name: "Maize seed", type: "Seeds", sec: "Crops", qty: 12, unit: "bags", min: 5 },
-              { id: "s7", name: "Dairy meal", type: "Feed", sec: "Livestock", qty: 14, unit: "bags", min: 6 },
-              { id: "s8", name: "Cattle dip", type: "Chemicals", sec: "Livestock", qty: 3, unit: "litres", min: 2 }
+              { id: "s7", name: "Dairy meal", type: "Feed and licks", sec: "Livestock", qty: 14, unit: "bags", min: 6 },
+              { id: "s8", name: "Cattle dip", type: "Dip and spray", sec: "Livestock", qty: 3, unit: "litres", min: 2 }
             ]
           },
           demo2: {
@@ -1434,7 +1434,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             tasks: [{ id: "t9", title: "Dip cattle", cat: "Livestock", time: "08:00", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" }],
             income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270 }],
             expenses: [{ id: "e9", date: "2026-11-03", cat: "Feed", what: "Layer mash, 5 bags", amount: 160 }],
-            stock: [{ id: "s9", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Chemicals", sec: "Livestock", qty: 2, unit: "litres", min: 1 }]
+            stock: [{ id: "s9", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Dip and spray", sec: "Livestock", qty: 2, unit: "litres", min: 1 }]
           }
         };
         /* move every sample date by the days between BASE and today */
@@ -1616,7 +1616,18 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* ---------- money and stock ---------- */
         var EXP_CATS = ["Feed", "Fertiliser", "Seeds", "Chemicals", "Vet & medicine", "Wages", "Transport", "Fuel", "Other"];
         var INC_SRC = ["Crop sale", "Egg sale", "Animal sale", "Milk sale", "Other"];
-        var STOCK_TYPES = ["Feed", "Fertiliser", "Seeds", "Chemicals", "Medicine", "Fuel", "Equipment", "Packaging"];
+        var STOCK_TYPES = {
+          Poultry: ["Feed", "Vaccines and medicine", "Drinkers and feeders", "Bedding (wood shavings)", "Egg trays and packaging", "Disinfectant", "Chicks", "Other"],
+          Livestock: ["Feed and licks", "Vaccines and medicine", "Dip and spray", "Mineral salt", "Ear tags", "Tools and equipment", "Other"],
+          Crops: ["Seeds", "Fertiliser", "Chemicals (pesticide, herbicide)", "Tools and equipment", "Packaging (bags, crates)", "Irrigation", "Other"],
+          General: ["Fuel", "Tools and equipment", "Spare parts", "Packaging", "Other"]
+        };
+        function typesFor(sec) { return STOCK_TYPES[sec] || STOCK_TYPES.General; }
+        function typeField(v, sec, cur) {
+          var opts = typesFor(sec);
+          if (v.type != null && opts.indexOf(v.type) < 0) delete v.type;
+          return { k: "type", label: "Type", opts: opts, def: opts.indexOf(cur) >= 0 ? cur : opts[0] };
+        }
         var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         function thisMonth(d) { return String(d || "").slice(0, 7) === TODAY.slice(0, 7); }
         function monthName() { var d = D(TODAY); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
@@ -2624,8 +2635,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           addItem: function () {
             if (!canEdit()) return;
             var lock = ctxSec();
-            sheet("Add item", function () {
-              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, lock ? { type: "note", label: "Section: " + lock } : { k: "sec", label: "Section", opts: stockSecs(), def: S.view.name === "inventory" && stockSecs().indexOf(S.view.id) >= 0 ? S.view.id : "General" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
+            var defSec = S.view.name === "inventory" && stockSecs().indexOf(S.view.id) >= 0 ? S.view.id : "General";
+            sheet("Add item", function (v) {
+              var sec = lock || v.sec || defSec;
+              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, lock ? { type: "note", label: "Section: " + lock } : { k: "sec", label: "Section", opts: stockSecs(), def: defSec, re: true }, typeField(v, sec), { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
               var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, sec: lock || v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
@@ -2636,8 +2649,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           editItem: function (id) {
             var s = find(F().stock, id); if (!s || !canEdit()) return;
             var lock = ctxSec();
-            sheet("Edit " + s.name, function () {
-              return [{ k: "name", label: "Item name", req: true, def: s.name }, lock ? { type: "note", label: "Section: " + secOf(s) } : { k: "sec", label: "Section", opts: stockSecs(), def: secOf(s) }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
+            sheet("Edit " + s.name, function (v) {
+              var sec = lock ? secOf(s) : v.sec || secOf(s);
+              return [{ k: "name", label: "Item name", req: true, def: s.name }, lock ? { type: "note", label: "Section: " + secOf(s) } : { k: "sec", label: "Section", opts: stockSecs(), def: secOf(s), re: true }, typeField(v, sec, s.type), { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
               var diff = Math.round((n - Number(s.qty)) * 100) / 100;
