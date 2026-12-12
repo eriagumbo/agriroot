@@ -870,6 +870,20 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-warn { background: var(--x-red-soft); border-color: transparent; }
       .x-warn .x-card__title { color: var(--fill-system-red); }
       .x-qty { font: var(--type-heading); }
+      /* stock rows, the amount-vs-minimum bar and movement */
+      .x-stk { display: grid; gap: 6px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 0; border-top: 1px solid var(--stroke-secondary); color: inherit; font: inherit; min-height: var(--tap); }
+      .x-card > .x-stk:first-child { border-top: 0; padding-top: 0; }
+      .x-stk__top, .x-stk__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .x-stk__name { font: var(--type-label); }
+      .x-stk__qty { font: var(--type-label); white-space: nowrap; }
+      .x-sbar { position: relative; display: block; height: 8px; background: var(--fill-tertiary); border-radius: var(--r-pill); }
+      .x-sbar__fill { position: absolute; inset: 0 auto 0 0; background: var(--x-green); border-radius: var(--r-pill); }
+      .x-sbar--low .x-sbar__fill { background: var(--fill-system-red); }
+      .x-sbar__min { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-secondary); border-radius: 1px; }
+      .x-big { font: var(--type-display); }
+      .x-mv-in { color: var(--x-green-ink); }
+      .x-help { background: var(--x-green-soft); border-color: transparent; }
+      .x-help p { margin: 0; }
       .x-qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .x-qa .x-btn { padding: 0 8px; }
       .x-attn { border-color: var(--fill-system-red); }
@@ -1071,6 +1085,36 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-scrim--clear { background: transparent; z-index: 22; }
       .x-toast { max-width: calc(100% - 32px); white-space: normal; text-align: center; }
       @media (prefers-reduced-motion: reduce) { .x-pick { animation: none; } .x-farmbtn svg { transition: none; } }
+      /* home: pick a section */
+      .x-body--home { grid-template-rows: auto 1fr; align-content: stretch; }
+      .x-home { display: grid; align-content: center; gap: 12px; padding-bottom: 24px; }
+      .x-choose { font: var(--type-label); color: var(--text-secondary); text-align: center; }
+      .x-sec { width: 100%; min-height: 112px; display: flex; align-items: center; gap: 16px; padding: 16px 18px; background: var(--x-card); border: 1px solid var(--stroke-primary); border-radius: var(--r-l); text-align: left; color: var(--text-primary); transition: border-color var(--dur-quick) var(--ease-out); }
+      .x-sec:hover { border-color: var(--x-green); }
+      .x-sec:focus-visible, .x-od__btn:focus-visible { outline: 2px solid var(--x-green); outline-offset: 2px; }
+      .x-sec__emoji { font-size: 48px; line-height: 1; flex: none; }
+      .x-sec__main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+      .x-sec__name { font: var(--type-title); }
+      .x-sec__sub { font: var(--type-small); color: var(--text-secondary); }
+      .x-sec--plain { min-height: 64px; border-radius: var(--r-m); }
+      .x-sec--plain .x-sec__name { font: var(--type-body-strong); }
+      .x-sec--plain .x-sec__emoji { font-size: 24px; }
+      .x-stat--2 { grid-template-columns: 1fr 1fr; }
+      /* overdue tasks row on a section page */
+      .x-od { background: var(--x-card); border: 1px solid var(--stroke-secondary); border-radius: var(--r-m); overflow: hidden; }
+      .x-od--late { border-color: var(--fill-system-red); }
+      .x-od__btn { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 10px 14px; cursor: pointer; font: var(--type-body-strong); }
+      .x-od__btn > span:first-child { flex: 1; }
+      .x-od__btn svg { width: 18px; height: 18px; flex: none; transition: transform var(--dur-quick) var(--ease-out); }
+      .x-od__btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .x-od__ok { display: flex; align-items: center; min-height: 52px; padding: 10px 14px; font: var(--type-body-strong); color: var(--x-green-ink); }
+      .x-od .x-list { border: 0; border-top: 1px solid var(--stroke-secondary); border-radius: 0; }
+      @media (prefers-reduced-motion: reduce) { .x-sec, .x-od__btn svg { transition: none; } }
+      /* farm activity tick boxes */
+      .x-acts { border: 0; padding: 0; margin: 0; min-width: 0; }
+      .x-acts legend { padding: 0; margin-bottom: 4px; font: var(--type-label); }
+      .x-acts__opts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+      .x-acts .x-agree { font: var(--type-body); }
     </style>
   </head>
   <body>
@@ -1261,6 +1305,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var DATA = {
           janhi: {
             name: "Mr Janhi's Farm",
+            acts: ["Poultry", "Livestock", "Crops"],
             country: "Zimbabwe",
             backup: "today 06:00",
             crops: [
@@ -1349,16 +1394,19 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "e6", date: "2026-11-02", cat: "Vet & medicine", what: "Gumboro vaccine and vitamins", amount: 85 }
             ],
             stock: [
-              { id: "s1", name: "Broiler starter feed", type: "Feed", qty: 25, unit: "bags", min: 10 },
-              { id: "s2", name: "Layer mash", type: "Feed", qty: 6, unit: "bags", min: 10 },
-              { id: "s3", name: "Compound D fertiliser", type: "Fertiliser", qty: 40, unit: "bags", min: 15 },
-              { id: "s4", name: "Newcastle vaccine", type: "Medicine", qty: 3, unit: "units", min: 8 },
-              { id: "s5", name: "Diesel", type: "Fuel", qty: 20, unit: "litres", min: 30 },
-              { id: "s6", name: "Maize seed", type: "Seeds", qty: 12, unit: "bags", min: 5 }
+              { id: "s1", name: "Broiler starter feed", type: "Feed", sec: "Poultry", qty: 25, unit: "bags", min: 10 },
+              { id: "s2", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 6, unit: "bags", min: 10 },
+              { id: "s3", name: "Compound D fertiliser", type: "Fertiliser", sec: "Crops", qty: 40, unit: "bags", min: 15 },
+              { id: "s4", name: "Newcastle vaccine", type: "Medicine", sec: "Poultry", qty: 3, unit: "units", min: 8 },
+              { id: "s5", name: "Diesel", type: "Fuel", sec: "General", qty: 20, unit: "litres", min: 30 },
+              { id: "s6", name: "Maize seed", type: "Seeds", sec: "Crops", qty: 12, unit: "bags", min: 5 },
+              { id: "s7", name: "Dairy meal", type: "Feed", sec: "Livestock", qty: 14, unit: "bags", min: 6 },
+              { id: "s8", name: "Cattle dip", type: "Chemicals", sec: "Livestock", qty: 3, unit: "litres", min: 2 }
             ]
           },
           demo2: {
             name: "Demo Farm 2",
+            acts: ["Poultry", "Livestock", "Crops"],
             country: "Zimbabwe",
             backup: "yesterday 18:00",
             crops: [
@@ -1386,7 +1434,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             tasks: [{ id: "t9", title: "Dip cattle", cat: "Livestock", time: "08:00", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" }],
             income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270 }],
             expenses: [{ id: "e9", date: "2026-11-03", cat: "Feed", what: "Layer mash, 5 bags", amount: 160 }],
-            stock: [{ id: "s9", name: "Layer mash", type: "Feed", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Chemicals", qty: 2, unit: "litres", min: 1 }]
+            stock: [{ id: "s9", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Chemicals", sec: "Livestock", qty: 2, unit: "litres", min: 1 }]
           }
         };
         /* move every sample date by the days between BASE and today */
@@ -1424,9 +1472,38 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           each(f.income); each(f.expenses); each(f.stock, addDays("2026-11-01", SHIFT));
           i = p.length - 1; each(f.activity);
         });
+        /* stock movement history, counted back from today: [days ago, kind, amount, who, note].
+           The first entry's amount is worked out so the history ends at the current amount. */
+        var STOCK_SEED = {
+          janhi: {
+            s1: [[21, "In", 0, "Tendai Moyo", "Bought from Agrifoods"], [13, "Out", 4, "Farai Chikore", "Fed batch B-001"], [10, "Out", 5, "Farai Chikore", "Fed batch B-001"], [5, "In", 13, "Tapiwa Janhi", "Bought from Agrifoods"], [3, "Out", 5, "Farai Chikore", "Fed batch B-001"], [1, "Out", 4, "Farai Chikore", "Fed batch B-001"]],
+            s2: [[20, "In", 0, "Tendai Moyo", "Bought from Farm & City"], [16, "Out", 3, "Farai Chikore", "Fed batch B-002"], [12, "Out", 3, "Rudo Sibanda", "Fed batch B-002"], [8, "Out", 3, "Farai Chikore", "Fed batch B-002"], [4, "Out", 3, "Farai Chikore", "Fed batch B-002"], [1, "Out", 2, "Rudo Sibanda", "Fed batch B-002"]],
+            s3: [[22, "In", 0, "Tapiwa Janhi", "Bought from Windmill"], [18, "Out", 10, "Rudo Sibanda", "Sugar beans, Field C"], [9, "Out", 6, "Farai Chikore", "Maize, Field A"], [2, "Out", 4, "Rudo Sibanda", "Tomatoes, Garden"]],
+            s4: [[21, "In", 0, "Tendai Moyo", "Bought from the vet shop"], [19, "Out", 2, "Farai Chikore", "Vaccinated batch B-001"], [12, "Out", 1, "Farai Chikore", "Vaccinated batch B-003"], [6, "Out", 2, "Tendai Moyo", "Vaccinated batch B-002"]],
+            s5: [[21, "In", 0, "Tapiwa Janhi", "Bought at Puma garage"], [17, "Out", 15, "Tendai Moyo", "Tractor, ploughing Field C"], [11, "Out", 10, "Farai Chikore", "Water pump"], [6, "In", 60, "Tapiwa Janhi", "Bought at Puma garage"], [5, "Out", 20, "Tendai Moyo", "Tractor, top dressing"], [2, "Out", 15, "Farai Chikore", "Truck to market"]],
+            s6: [[23, "In", 0, "Tapiwa Janhi", "Bought from Seed Co"], [20, "Out", 3, "Rudo Sibanda", "Planted Field A"], [16, "Out", 2, "Rudo Sibanda", "Filled gaps, Field A"], [12, "Out", 1, "Farai Chikore", "Filled gaps, Field A"]],
+            s7: [[20, "In", 0, "Tendai Moyo", "Bought from National Foods"], [17, "Out", 2, "Farai Chikore", "Fed dairy cows"], [13, "Out", 2, "Farai Chikore", "Fed dairy cows"], [9, "Out", 2, "Rudo Sibanda", "Fed dairy cows"], [5, "Out", 2, "Farai Chikore", "Fed dairy cows"], [1, "Out", 2, "Farai Chikore", "Fed dairy cows"]],
+            s8: [[21, "In", 0, "Tapiwa Janhi", "Bought from the vet shop"], [13, "Out", 1, "Farai Chikore", "Dipped cattle"], [6, "Out", 1, "Farai Chikore", "Dipped cattle"]]
+          },
+          demo2: {
+            s9: [[19, "In", 0, "Tapiwa Janhi", "Bought from Farm & City"], [15, "Out", 2, "John", "Fed batch D-001"], [10, "Out", 2, "John", "Fed batch D-001"], [5, "Out", 2, "John", "Fed batch D-001"], [2, "Out", 1, "John", "Fed batch D-001"]],
+            s10: [[20, "In", 0, "Tapiwa Janhi", "Bought from the vet shop"], [13, "Out", 1, "John", "Dipped C-101"], [6, "Out", 1, "John", "Dipped C-101"]]
+          }
+        };
+        Object.keys(DATA).forEach(function (k) {
+          var f = DATA[k], seed = STOCK_SEED[k] || {};
+          f.stock.forEach(function (s) {
+            var rows = seed[s.id] || [];
+            var net = rows.slice(1).reduce(function (t, r) { return t + (r[1] === "In" ? r[2] : -r[2]); }, 0);
+            s.hist = rows.map(function (r, i) {
+              var w = f.workers.filter(function (x) { return x.name === r[3]; })[0];
+              return { date: addDays(TODAY, -r[0]), kind: r[1], qty: i === 0 ? Number(s.qty) - net : r[2], by: r[3], byRole: w ? w.role : "Worker", note: r[4] };
+            });
+          });
+        });
 
         /* ---------- state ---------- */
-        var S = { slide: 0, howto: false, in: false, screen: "welcome", acct: null, role: "Owner", user: "", farm: "janhi", online: true, tab: "home", view: { name: "home" }, stack: [], q: "", animalType: "All", taskF: "All" };
+        var S = { slide: 0, howto: false, in: false, screen: "welcome", acct: null, role: "Owner", user: "", farm: "janhi", online: true, tab: "home", view: { name: "home" }, stack: [], q: "", animalType: "All", taskF: "All", taskSec: "All sections", od: {} };
         var READ = {};
 
         /* ---------- accounts, kept in memory for this session ---------- */
@@ -1447,7 +1524,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function offOn(u, k) { var f = DATA[k]; return !!(f && f.workers.some(function (w) { return w.user === u && w.off; })); }
         var GENDERS = ["Male", "Female", "Prefer not to say"];
         var SHOW = { su: false, lp: false, np: false };
-        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", cc: "ZW", ccTouched: false, country: "ZW", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false }, err: {} }; }
+        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", cc: "ZW", ccTouched: false, country: "ZW", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false, acts: [] }, err: {} }; }
         /* every country: ISO code, name, dial code. Built in, so it works offline */
         var COUNTRY_SRC = "AF|Afghanistan|93;AX|Åland Islands|358;AL|Albania|355;DZ|Algeria|213;AS|American Samoa|1 684;AD|Andorra|376;AO|Angola|244;AI|Anguilla|1 264;AQ|Antarctica|672;AG|Antigua and Barbuda|1 268;AR|Argentina|54;AM|Armenia|374;AW|Aruba|297;AU|Australia|61;AT|Austria|43;AZ|Azerbaijan|994;" +
           "BS|Bahamas|1 242;BH|Bahrain|973;BD|Bangladesh|880;BB|Barbados|1 246;BY|Belarus|375;BE|Belgium|32;BZ|Belize|501;BJ|Benin|229;BM|Bermuda|1 441;BT|Bhutan|975;BO|Bolivia|591;BA|Bosnia and Herzegovina|387;BW|Botswana|267;BR|Brazil|55;IO|British Indian Ocean Territory|246;VG|British Virgin Islands|1 284;BN|Brunei|673;BG|Bulgaria|359;BF|Burkina Faso|226;BI|Burundi|257;" +
@@ -1555,13 +1632,46 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function lowStock() { return F().stock.filter(isLow); }
         function usd0(n) { n = Math.round(Number(n) || 0); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US"); }
         function qtyTxt(n, unit) { return num(Math.round(Number(n) * 100) / 100) + " " + unit; }
+        /* stock sections and movement */
+        function secOf(s) { return s.sec || "General"; }
+        function stockSecs() { return acts().concat(["General"]); }
+        function hist(s) { return s.hist || (s.hist = []); }
+        function moved(s, kind, n) { return hist(s).reduce(function (t, e) { return t + (e.kind === kind && days(e.date, TODAY) < n && e.date <= TODAY ? Number(e.qty) : 0); }, 0); }
+        function daysLeft(s) { var use = moved(s, "Out", 14) / 14; return use > 0 ? Math.round(Number(s.qty) / use) : null; }
+        function leftTxt(s) { var d = daysLeft(s); return d === null ? "" : d === 0 ? "none left" : "about " + plural(d, "day", "days") + " left"; }
+        function useLine(s) { var d = daysLeft(s); return d === null ? "Not used lately" : "Used " + qtyTxt(moved(s, "Out", 7), s.unit) + " this week · " + leftTxt(s); }
+        function dShort(s) { var d = D(s); return d.getDate() + " " + MON[d.getMonth()]; }
+        function move(s, kind, n, note) {
+          hist(s).push({ date: TODAY, kind: kind, qty: n, by: S.user, byRole: S.role, note: (note || "").trim() });
+          s.qty = Math.round((Number(s.qty) + (kind === "In" ? n : -n)) * 100) / 100;
+          if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+        }
+        function stockBar(s) {
+          var low = isLow(s), top = Math.max(Number(s.qty), Number(s.min) * 2, 1);
+          return '<span class="x-sbar' + (low ? " x-sbar--low" : "") + '" role="img" aria-label="' + esc(qtyTxt(s.qty, s.unit) + " left, minimum " + qtyTxt(s.min, s.unit)) + '"><span class="x-sbar__fill" style="width:' + Math.min(100, (Number(s.qty) / top) * 100) + '%"></span><span class="x-sbar__min" style="left:' + (Number(s.min) / top) * 100 + '%"></span></span>';
+        }
+        function stockCard(sec) {
+          var items = F().stock.filter(function (s) { return secOf(s) === sec; }).sort(function (a, b) { return (isLow(b) - isLow(a)) || (a.name < b.name ? -1 : 1); });
+          return '<div class="x-card"><div class="x-card__top"><span class="x-card__title">📦 Stock</span>' + (items.filter(isLow).length ? '<span class="x-badge x-badge--red">' + items.filter(isLow).length + " low</span>" : "") + "</div>" +
+            (items.length ? items.map(function (s) {
+              return '<button type="button" class="x-stk" onclick="AR.go(\'stock\',' + q(s.id) + ')"><span class="x-stk__top"><span class="x-stk__name">' + esc(s.name) + '</span><span class="x-stk__qty">' + qtyTxt(s.qty, s.unit) + "</span></span>" + stockBar(s) +
+                '<span class="x-stk__foot"><span class="x-meta">' + esc(useLine(s)) + "</span>" + (isLow(s) ? '<span class="x-badge x-badge--red">Low stock</span>' : "") + "</span></button>";
+            }).join("") : '<p class="x-empty">No ' + esc(sec.toLowerCase()) + " stock yet.</p>") +
+            '<button type="button" class="x-linkbtn" onclick="AR.go(\'inventory\',' + q(sec) + ')">See all stock</button></div>';
+        }
         function lowCard() {
           var n = lowStock().length; if (!n) return "";
           return '<button class="x-card x-warn" onclick="AR.go(\'inventory\')"><span class="x-card__title">⚠️ ' + n + (n === 1 ? " item" : " items") + ' low on stock</span><span class="x-meta">' + esc(lowStock().map(function (s) { return s.name; }).join(", ")) + " · Tap to open Inventory</span></button>";
         }
 
         /* ---------- small builders ---------- */
-        var TABS = [["home", "🏠", "Home"], ["crops", "🌱", "Crops"], ["poultry", "🐔", "Poultry"], ["livestock", "🐄", "Livestock"], ["more", "☰", "More"]];
+        /* farm activities: each farm keeps any of Poultry, Livestock, Crops */
+        var ACTS = [["poultry", "🐔", "Poultry"], ["livestock", "🐄", "Livestock"], ["crops", "🌱", "Crops"]];
+        var ACT_NAMES = ACTS.map(function (a) { return a[2]; });
+        function acts() { var a = F().acts; return a && a.length ? a : ACT_NAMES; }
+        function hasAct(n) { return acts().indexOf(n) >= 0; }
+        function myActs() { return ACTS.filter(function (a) { return hasAct(a[2]); }); }
+        function tabList() { return [["home", "🏠", "Home"]].concat(myActs(), [["more", "☰", "More"]]); }
         var REC = [["feeding", "Feeding"], ["health", "Vaccinations & vet visits"], ["illness", "Illness & treatment"], ["breeding", "Breeding"], ["sales", "Sales & movement"]];
         var STAGES = ["Planted", "Growing", "Flowering", "Ready", "Harvested"];
         function q(s) { return "'" + s + "'"; }
@@ -1617,13 +1727,6 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             (who && t.by ? '<span class="x-meta">From ' + esc(whoBy(t)) + " · " + fmt(t.added) + "</span>" : "") + (t._p ? '<span class="x-sync">' + ICON.cloud + "Waiting to sync</span>" : "") + "</div>" + btn + "</li>";
         }
         function taskList(items, empty) { return items.length ? '<ul class="x-tasks">' + items.join("") + "</ul>" : '<p class="x-empty">' + (empty || "Nothing yet.") + "</p>"; }
-        function homeTasks() {
-          var open = tasks().filter(function (t) { return !t.done; }).length;
-          var shown = tasks().filter(function (t) { return !t.done || t.doneOn === TODAY; }).sort(byDue);
-          return h2('<span class="x-h__ic">' + ICON.cal + "Upcoming Tasks &amp; Alerts</span>", '<span class="x-badge x-badge--green">' + open + " open</span>") +
-            taskList(shown.slice(0, 6).map(function (t) { return taskRow(t, false); }), "No open tasks.") +
-            (shown.length > 6 ? '<button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.openTasks(\'All\')">See all ' + shown.length + " tasks</button>" : "");
-        }
         function deathsMonth() { return F().batches.reduce(function (n, b) { return n + sum(b.deaths.filter(function (d) { return thisMonth(d.date); }), "n"); }, 0); }
         function cropAlerts() {
           return F().crops.filter(function (c) {
@@ -1633,30 +1736,52 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return pest || h;
           });
         }
-        function attention() {
-          var od = overdue().length, dm = deathsMonth(), low = lowStock().length, cr = cropAlerts();
-          function row(icon, label, meta, n, act) {
-            return '<li><button onclick="' + act + '"><span aria-hidden="true">' + icon + '</span><span class="x-list__main"><span>' + label + "</span>" + (meta ? '<span class="x-meta">' + esc(meta) + "</span>" : "") + '</span><span class="x-badge ' + (n ? "x-badge--red" : "x-badge--green") + '">' + n + "</span></button></li>";
-          }
-          var any = od || dm || low || cr.length;
-          return h2("Needs attention") + '<ul class="x-list x-menu' + (any ? " x-attn" : "") + '">' +
-            row("⏰", "Overdue tasks", od ? overdue().map(function (t) { return t.to.split(" ")[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") : "All on time", od, "AR.openTasks('Overdue')") +
-            row("🐔", "Bird deaths this month", dm ? "Tap to see batches" : "No deaths", dm, "AR.tab('poultry')") +
-            row("📦", "Low stock", low ? lowStock().map(function (s) { return s.name; }).join(", ") : "All stocked", low, "AR.go('inventory')") +
-            row("🌱", "Crops needing attention", cr.length ? cr.map(function (c) { return c.name; }).join(", ") + " · pest or harvest soon" : "All fine", cr.length, "AR.tab('crops')") +
-            "</ul>";
+        /* ---------- sections: Poultry, Livestock, Crops ---------- */
+        function birdsAlive() { return F().batches.reduce(function (t, b) { return t + alive(b); }, 0); }
+        function activeCrops() { return F().crops.filter(function (c) { return c.stage !== "Harvested"; }); }
+        /* sick now: an illness record in the last 30 days */
+        function sickNow() { return F().animals.filter(function (a) { return a.rec.illness.some(function (r) { return days(r.date, TODAY) <= 30 && r.date <= TODAY; }); }); }
+        function secOverdue(sec) { return overdue().filter(function (t) { return t.cat === sec; }).sort(byDue); }
+        /* a worker's own tasks: due now (today or late) and coming up this week */
+        function myTaskSets() {
+          var end = addDays(TODAY, 7), my = tasks().filter(function (t) { return t.to === S.user; });
+          return {
+            now: my.filter(function (t) { return t.due <= TODAY && (!t.done || t.doneOn === TODAY); }).sort(byDue),
+            next: my.filter(function (t) { return !t.done && t.due > TODAY && t.due <= end; }).sort(byDue)
+          };
         }
-        function quick(items) {
-          return h2("Quick add") + '<div class="x-qa">' + items.map(function (x) { return '<button class="x-btn x-btn--ghost" onclick="' + x[1] + '">' + x[0] + "</button>"; }).join("") + "</div>";
+        function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
+        function secLine(sec) {
+          var f = F();
+          if (sec === "Poultry") return plural(birdsAlive(), "bird alive", "birds alive");
+          if (sec === "Livestock") return plural(f.animals.length, "animal", "animals");
+          return plural(activeCrops().length, "active crop", "active crops");
+        }
+        function odRow(sec) {
+          var od = secOverdue(sec);
+          if (!od.length) return '<div class="x-od"><p class="x-od__ok">✓ No overdue tasks</p></div>';
+          var open = !!S.od[sec];
+          return '<div class="x-od x-od--late"><button type="button" class="x-od__btn" aria-expanded="' + open + '" aria-controls="od-' + sec + '" onclick="AR.odToggle(' + q(sec) + ')"><span>⏰ Overdue tasks</span><span class="x-badge x-badge--red">' + od.length + "</span>" + ICON.down + "</button>" +
+            (open ? '<ul class="x-list" id="od-' + sec + '">' + od.map(function (t) {
+              var late = days(t.due, TODAY);
+              return li(esc(t.title), esc(t.to), plural(late, "day late", "days late"), null, "x-late");
+            }).join("") + "</ul>" : "") + "</div>";
+        }
+        function secActions(items, sec) {
+          if (canEdit()) items.push(["+ New task", "AR.assignTask(" + q(sec) + ")"]);
+          return '<div class="x-qa">' + items.map(function (x) { return '<button class="x-btn x-btn--ghost" onclick="' + x[1] + '">' + x[0] + "</button>"; }).join("") + "</div>";
+        }
+        function statCard(cells, two, meta) {
+          return '<div class="x-card"><div class="x-stat' + (two ? " x-stat--2" : "") + '">' + cells.map(function (c) { return "<div><b>" + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("") + "</div>" + (meta ? '<span class="x-meta">' + meta + "</span>" : "") + "</div>";
         }
         function notes() {
           var out = [], me = S.user, boss = S.role !== "Worker";
           tasks().filter(function (t) { return !t.done; }).sort(byDue).forEach(function (t) {
             var late = tStatus(t) === "Overdue";
-            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.tab('home')" });
+            if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.openTasks('" + (late ? "Overdue" : "All") + "')" : "AR.myTasks()" });
             else if (boss && late) out.push({ id: "o:" + t.id, icon: "⏰", text: "Overdue: " + t.title, meta: t.to + " · Due " + fmt(t.due), late: true, act: "AR.openTasks('Overdue')" });
           });
-          lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name, meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.go('inventory')" }); });
+          lowStock().forEach(function (s) { out.push({ id: "s:" + s.id, icon: "📦", text: "Low stock: " + s.name + " (" + secOf(s) + ")", meta: qtyTxt(s.qty, s.unit) + " left · Minimum " + qtyTxt(s.min, s.unit), act: "AR.go('inventory')" }); });
           var end = addDays(TODAY, 7);
           F().batches.forEach(function (b) {
             b.vacc.forEach(function (v) {
@@ -1673,75 +1798,52 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
 
         /* ---------- screens ---------- */
-        var TITLES = { home: "Home", crops: "Crops", poultry: "Poultry", livestock: "Livestock", more: "More", search: "Search", reminders: "Reminders", profile: "My profile", workers: "Workers & access", reports: "Reports", backup: "Backup", finance: "Finance", inventory: "Inventory", tasks: "Tasks", notes: "Notifications" };
+        var TITLES = { home: "Home", mytasks: "My tasks", crops: "Crops", poultry: "Poultry", livestock: "Livestock", more: "More", search: "Search", reminders: "Reminders", profile: "My profile", workers: "Workers & access", reports: "Reports", backup: "Backup", finance: "Finance", inventory: "Inventory", tasks: "Tasks", notes: "Notifications" };
         function title(v) {
           var f = F(), x;
           if (v.name === "crop") return (x = find(f.crops, v.id)) ? cropName(x) : "Crop";
           if (v.name === "batch") return (x = find(f.batches, v.id)) ? "Batch " + x.no : "Batch";
           if (v.name === "animal") return (x = find(f.animals, v.id)) ? "Animal " + x.tag : "Animal";
           if (v.name === "workers") return S.role === "Owner" ? "Team" : "Workers";
+          if (v.name === "stock") return (x = find(f.stock, v.id)) ? x.name : "Stock item";
           return TITLES[v.name] || "AgriRoot";
         }
 
         var SCREENS = {
           home: function () {
             var f = F();
-            var birds = f.batches.reduce(function (t, b) { return t + alive(b); }, 0);
-            var active = f.crops.filter(function (c) { return c.stage !== "Harvested"; }).length;
-            var end = addDays(TODAY, 7);
-            var week = f.reminders.filter(function (r) { return !r.done && r.date >= TODAY && r.date <= end; }).length;
-            var open = f.reminders.filter(function (r) { return !r.done; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-            var up = open.slice(0, 5);
-            var today = f.reminders.filter(function (r) { return r.date <= TODAY && (!r.done || r.doneOn === TODAY); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
             var hello = '<p class="x-hello">Hello, ' + esc(S.user) + "<small>" + esc(f.name) + " · Today " + fmt(TODAY) + "</small></p>";
-            function cnt(n) { return '<span class="x-badge x-badge--green">' + n + "</span>"; }
+            var secs = myActs().map(function (a) {
+              var od = secOverdue(a[2]).length;
+              return '<button type="button" class="x-sec" onclick="AR.tab(' + q(a[0]) + ')"><span class="x-sec__emoji" aria-hidden="true">' + a[1] + '</span><span class="x-sec__main"><span class="x-sec__name">' + a[2] + '</span><span class="x-sec__sub">' + secLine(a[2]) + "</span></span>" +
+                (od ? '<span class="x-badge x-badge--red">' + od + " overdue</span>" : "") + "</button>";
+            }).join("");
+            var mine = "";
             if (S.role === "Worker") {
-              var mine = f.activity.filter(function (a) { return a.by === S.user; }).slice(0, 6);
-              var myT = tasks().filter(function (t) { return t.to === S.user; });
-              var nowT = myT.filter(function (t) { return t.due <= TODAY && (!t.done || t.doneOn === TODAY); }).sort(byDue);
-              var nextT = myT.filter(function (t) { return !t.done && t.due > TODAY && t.due <= end; }).sort(byDue);
-              return hello + quick([["+ What I did", "AR.addDid()"], ["Report death", "AR.quickDeath()"], ["Use stock", "AR.quickStock()"]]) +
-                h2("My tasks today", cnt(nowT.filter(function (t) { return !t.done; }).length)) + taskList(nowT.map(function (t) { return taskRow(t, false); }), "No tasks for today.") +
-                (nextT.length ? h2("Coming up this week") + taskList(nextT.map(function (t) { return taskRow(t, false); })) : "") +
-                h2("My recent entries") + list(mine.map(function (a) { return li(esc(a.text), "", "", a); }), "Nothing added yet. Tap Add what I did.");
+              var due = myTaskSets().now.filter(function (t) { return !t.done; }).length;
+              mine = '<button type="button" class="x-sec x-sec--plain" onclick="AR.myTasks()"><span class="x-sec__emoji" aria-hidden="true">✅</span><span class="x-sec__main"><span class="x-sec__name">My tasks</span></span>' +
+                (due ? '<span class="x-badge x-badge--green">' + due + " due today</span>" : '<span class="x-badge">None today</span>') + "</button>";
             }
-            if (S.role === "Manager") {
-              var check = f.activity.filter(function (a) { return a.byRole === "Worker"; }).slice(0, 5);
-              var duty = f.workers.filter(function (w) { return w.role === "Worker" && !w.off; });
-              var soon = open.filter(function (r) { return r.date > TODAY && r.date <= end; });
-              return hello + attention() + quick([["Sale", "AR.quickSale()"], ["Harvest", "AR.quickHarvest()"], ["Death", "AR.quickDeath()"], ["New task", "AR.assignTask()"], ["All tasks", "AR.openTasks('All')"], ["Use stock", "AR.quickStock()"]]) +
-                '<div class="x-tiles">' +
-                '<button class="x-tile" onclick="AR.openTasks(\'All\')"><b>' + tasks().filter(function (t) { return !t.done && t.due <= TODAY; }).length + "</b><span>Team tasks due today</span></button>" +
-                '<button class="x-tile" onclick="AR.go(\'workers\')"><b>' + duty.length + "</b><span>Workers on duty</span></button></div>" +
-                homeTasks() +
-                h2("Today's reminders") + list(today.map(function (r) { return remRow(r, true); }), "No tasks for today.") +
-                h2("Records to check", cnt(check.length)) + list(check.map(function (a) { return li(esc(a.text), "", "", a); }), "No new records from workers.") +
-                h2("Reminders") + list(soon.map(function (r) { return remRow(r, false); }), "Nothing due this week.") +
-                h2("Workers on duty") + list(duty.map(function (w) { return li(esc(w.name), esc(w.phone || ""), '<span class="x-badge x-badge--green">On</span>'); }), "No workers on duty.") +
-                '<button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'workers\')">Workers</button>';
-            }
-            var team = f.workers.filter(function (w) { return w.role !== "Owner"; });
-            var offN = team.filter(function (w) { return w.off; }).length;
-            var inc = sum(incomeRows(), "amount"), exp = sum(expenseRows(), "amount"), pr = inc - exp;
-            var money = h2("Money this month") + '<div class="x-card"><div class="x-stat"><div><b>' + usd0(inc) + "</b><span>Income</span></div><div><b>" + usd0(exp) + '</b><span>Expenses</span></div><div><b' + (pr < 0 ? ' class="x-neg"' : "") + ">" + usd0(pr) + '</b><span>Profit</span></div></div><button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'finance\')">Open Finance</button></div>';
-            var teamCard = h2("Team") + '<div class="x-card"><div class="x-stat"><div><b>' + team.filter(function (w) { return w.role === "Manager"; }).length + "</b><span>Managers</span></div><div><b>" + team.filter(function (w) { return w.role === "Worker"; }).length + "</b><span>Workers</span></div><div><b>" + offN + '</b><span>Switched off</span></div></div><button class="x-btn x-btn--ghost x-btn--wide" onclick="AR.go(\'workers\')">Manage team</button></div>';
-            return hello + attention() + quick([["Sale", "AR.quickSale()"], ["Expense", "AR.addExpense()"], ["Harvest", "AR.quickHarvest()"], ["Death", "AR.quickDeath()"], ["New task", "AR.assignTask()"], ["All tasks", "AR.openTasks('All')"]]) +
-              '<div class="x-tiles">' +
-              '<button class="x-tile" onclick="AR.tab(\'livestock\')"><b>' + num(f.animals.length) + "</b><span>Total animals</span></button>" +
-              '<button class="x-tile" onclick="AR.tab(\'poultry\')"><b>' + num(birds) + "</b><span>Total birds</span></button>" +
-              '<button class="x-tile" onclick="AR.tab(\'crops\')"><b>' + active + "</b><span>Active crops</span></button>" +
-              '<button class="x-tile" onclick="AR.go(\'reminders\')"><b>' + week + "</b><span>Tasks due this week</span></button></div>" +
-              homeTasks() +
-              money +
-              h2("Upcoming reminders") + list(up.map(function (r) { return remRow(r, false); }), "No tasks. Add one in Reminders.") +
-              h2("Recent activity") + list(f.activity.slice(0, 5).map(function (a) { return li(esc(a.text), "", "", a); }), "No activity yet.") +
-              teamCard +
-              h2("Birds alive per batch") + bars(f.batches.map(function (b) { return [b.no, alive(b)]; }), "Birds alive in each batch");
+            return hello + '<div class="x-home"><p class="x-choose">Choose a section</p>' + secs + mine + "</div>";
+          },
+
+          mytasks: function () {
+            var f = F(), m = myTaskSets();
+            var mine = f.activity.filter(function (a) { return a.by === S.user; }).slice(0, 6);
+            return '<button class="x-btn x-add" onclick="AR.addDid()">+ What I did</button>' +
+              h2("My tasks today", '<span class="x-badge x-badge--green">' + m.now.filter(function (t) { return !t.done; }).length + "</span>") + taskList(m.now.map(function (t) { return taskRow(t, false); }), "No tasks for today.") +
+              (m.next.length ? h2("Coming up this week") + taskList(m.next.map(function (t) { return taskRow(t, false); })) : "") +
+              h2("My recent entries") + list(mine.map(function (a) { return li(esc(a.text), "", "", a); }), "Nothing added yet. Tap + What I did.");
           },
 
           crops: function () {
-            var f = F();
-            return '<button class="x-btn x-add" onclick="AR.addCrop()">+ Add crop</button>' +
+            var f = F(), cr = cropAlerts();
+            var done = f.crops.filter(function (c) { return c.stage === "Harvested"; }).length;
+            return statCard([[activeCrops().length, "Active crops"], [done, "Harvested"], [cr.length, "Need attention"]], false,
+                cr.length ? esc(cr.map(function (c) { return c.name; }).join(", ")) + ": pest report in the last 14 days or harvest due within 14 days" : "No pest reports in the last 14 days and no harvest due within 14 days") +
+              odRow("Crops") + stockCard("Crops") +
+              secActions([["Harvest", "AR.quickHarvest()"], ["Use stock", "AR.quickStock('Crops')"]], "Crops") +
+              '<button class="x-btn x-add" onclick="AR.addCrop()">+ Add crop</button>' +
               (f.crops.length ? f.crops.map(function (c) {
                 return '<button class="x-card" onclick="AR.go(\'crop\',' + q(c.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(cropName(c)) + "</span>" + stageBadge(c.stage) + '</span><span class="x-meta">' + esc(c.field) + " · " + c.size + " ha · Planted " + fmt(c.planted) + "</span>" + syncMark(c) + "</button>";
               }).join("") : '<p class="x-empty">No crops yet. Tap + Add crop</p>');
@@ -1761,7 +1863,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
           poultry: function () {
             var f = F();
-            return '<button class="x-btn x-add" onclick="AR.addBatch()">+ Add batch</button>' +
+            var deadAll = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
+            var sold = f.batches.reduce(function (t, b) { return t + sum(b.sales, "n"); }, 0);
+            return statCard([[num(birdsAlive()), "Birds alive now"], [num(deathsMonth()), "Dead this month"], [num(deadAll), "Dead since start"], [num(sold), "Birds sold"]], true,
+                plural(f.batches.length, "batch", "batches") + " · " + num(sum(f.batches, "start")) + " birds started") +
+              odRow("Poultry") + stockCard("Poultry") +
+              secActions([["Report death", "AR.quickDeath()"]].concat(S.role === "Owner" ? [["Sale", "AR.quickSale()"]] : [], [["Use stock", "AR.quickStock('Poultry')"]]), "Poultry") +
+              '<button class="x-btn x-add" onclick="AR.addBatch()">+ Add batch</button>' +
               (f.batches.length ? f.batches.map(function (b) {
                 return '<button class="x-card" onclick="AR.go(\'batch\',' + q(b.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(b.no) + '</span><span class="x-badge x-badge--green">' + esc(b.type) + '</span></span><span class="x-meta">' + esc(b.breed || "—") + " · <b>" + num(alive(b)) + "</b> birds alive · " + weeks(b) + " weeks old</span>" + syncMark(b) + "</button>";
               }).join("") : '<p class="x-empty">No batches yet. Tap + Add batch</p>');
@@ -1785,7 +1893,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           livestock: function () {
             var f = F(), t = S.animalType;
             var shown = f.animals.filter(function (a) { return t === "All" || a.type === t; });
-            return '<div class="x-row"><button class="x-btn x-add" onclick="AR.addAnimal()">+ Add animal</button></div>' +
+            function n(ty) { return f.animals.filter(function (a) { return a.type === ty; }).length; }
+            var sick = sickNow();
+            return statCard([[n("Cattle"), "Cattle"], [n("Goat"), "Goats"], [n("Pig"), "Pigs"], [sick.length, "Sick now"]], true,
+                plural(f.animals.length, "animal", "animals") + (sick.length ? " · Sick: " + esc(sick.map(function (a) { return a.tag; }).join(", ")) : "") + " · Sick means an illness record in the last 30 days") +
+              odRow("Livestock") + stockCard("Livestock") +
+              secActions([["Add record", "AR.quickAnimalRec()"], ["Use stock", "AR.quickStock('Livestock')"]], "Livestock") +
+              '<div class="x-row"><button class="x-btn x-add" onclick="AR.addAnimal()">+ Add animal</button></div>' +
               '<div class="x-chips" role="group" aria-label="Filter by type">' + ["All", "Cattle", "Goat", "Pig"].map(function (x) {
                 return '<button class="x-chipbtn' + (x === t ? " is-on" : "") + '" aria-pressed="' + (x === t) + '" onclick="AR.aType(' + q(x) + ')">' + x + "</button>";
               }).join("") + "</div>" +
@@ -1829,6 +1943,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               (S.role === "Owner" ? item("💵", "Finance", "AR.go('finance')", usd0(sum(incomeRows(), "amount") - sum(expenseRows(), "amount")) + " profit") : "") +
               item("📦", "Inventory", "AR.go('inventory')", lowStock().length ? lowStock().length + " low" : "") +
               (S.role === "Owner" ? item("📊", "Reports", "AR.go('reports')") : "") +
+              (S.role === "Owner" ? item("🧺", "Farm activities", "AR.editActs()", acts().join(", ")) : "") +
               (S.role === "Owner" ? item("🏡", "Add another farm", "AR.addFarm()", myFarms().length + (myFarms().length === 1 ? " farm" : " farms")) : "") +
               item("☁️", "Backup", "AR.go('backup')", esc(f.backup)) +
               item("📖", "How to use AgriRoot", "AR.howto()") +
@@ -1902,34 +2017,60 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               h2("Expenses", '<span class="x-badge">' + exp.length + "</span>") + list(exp.map(function (r) { return li(esc(r.what), fmt(r.date) + " · " + esc(r.cat), usd(r.amount), r); }), "No expenses this month.");
           },
 
-          inventory: function () {
-            var f = F(), ed = canEdit(), low = lowStock().length;
-            var items = f.stock.slice().sort(function (a, b) { return (isLow(b) - isLow(a)) || (a.name < b.name ? -1 : 1); });
-            return (ed ? '<button class="x-btn x-add" onclick="AR.addItem()">+ Add item</button>' : "") +
-              h2("Items", '<span class="x-badge' + (low ? " x-badge--red" : "") + '">' + (low ? low + " low" : f.stock.length) + "</span>") +
+          inventory: function (v) {
+            var f = F(), ed = canEdit(), secs = stockSecs(), sec = secs.indexOf(v.id) >= 0 ? v.id : "All";
+            var items = f.stock.filter(function (s) { return sec === "All" || secOf(s) === sec; }).sort(function (a, b) { return (isLow(b) - isLow(a)) || (a.name < b.name ? -1 : 1); });
+            var low = items.filter(isLow).length;
+            return '<div class="x-card x-help"><span class="x-card__title">How stock works</span><p class="x-meta">Stock shows what you have in store. Using stock takes it down. Adding stock puts it up. Red means you are at or below the minimum, so buy more soon.</p></div>' +
+              (ed ? '<button class="x-btn x-add" onclick="AR.addItem()">+ Add item</button>' : "") +
+              '<label class="x-field">Section<select onchange="AR.invSec(this.value)">' + ["All"].concat(secs).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>" +
+              h2("Items", '<span class="x-badge' + (low ? " x-badge--red" : "") + '">' + (low ? low + " low" : items.length) + "</span>") +
               (items.length ? items.map(function (s) {
                 var bad = isLow(s);
-                return '<div class="x-card"><div class="x-card__top"><span class="x-card__title">' + esc(s.name) + '</span><span class="x-badge ' + (bad ? "x-badge--red" : "x-badge--green") + '">' + (bad ? "Low stock" : "In stock") + '</span></div>' +
-                  '<span class="x-qty">' + qtyTxt(s.qty, s.unit) + '</span><span class="x-meta">' + esc(s.type) + " · Minimum " + qtyTxt(s.min, s.unit) + "</span>" + syncMark(s) +
+                return '<div class="x-card"><button type="button" class="x-stk" onclick="AR.go(\'stock\',' + q(s.id) + ')" aria-label="Open ' + esc(s.name) + '"><span class="x-card__top"><span class="x-card__title">' + esc(s.name) + '</span><span class="x-badge ' + (bad ? "x-badge--red" : "x-badge--green") + '">' + (bad ? "Low stock" : "In stock") + '</span></span>' +
+                  '<span class="x-qty">' + qtyTxt(s.qty, s.unit) + "</span>" + stockBar(s) + '<span class="x-meta">' + esc(secOf(s)) + " · " + esc(s.type) + " · Minimum " + qtyTxt(s.min, s.unit) + '</span><span class="x-meta">' + esc(useLine(s)) + "</span></button>" + syncMark(s) +
                   '<div class="x-row">' + (ed ? '<button class="x-btn" onclick="AR.stockIn(' + q(s.id) + ')">Add stock</button>' : "") +
                   '<button class="x-btn' + (ed ? " x-btn--ghost" : "") + '" onclick="AR.stockOut(' + q(s.id) + ')">Use stock</button>' +
                   (ed ? '<button class="x-btn x-btn--ghost" onclick="AR.editItem(' + q(s.id) + ')">Edit</button>' : "") + "</div></div>";
-              }).join("") : '<p class="x-empty">No items yet.' + (ed ? " Tap + Add item" : "") + "</p>") +
-              '<p class="x-note">' + (ed ? "Low stock shows when the amount is at or below the minimum." : "Workers can record stock used. Ask a manager to add stock.") + "</p>";
+              }).join("") : '<p class="x-empty">' + (sec === "All" ? "No items yet." + (ed ? " Tap + Add item" : "") : "No " + esc(sec) + " items yet.") + "</p>") +
+              '<p class="x-note">' + (ed ? "Low stock shows when the amount is at or below the minimum. Tap an item to see what came in and went out." : "Workers can record stock used. Ask a manager to add stock.") + "</p>";
+          },
+
+          stock: function (v) {
+            var s = find(F().stock, v.id); if (!s) return gone();
+            var ed = canEdit(), bad = isLow(s), d = daysLeft(s);
+            var rows = hist(s).slice().reverse().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+            return '<div class="x-card"><div class="x-card__top"><span class="x-meta">' + esc(secOf(s)) + " · " + esc(s.type) + "</span>" + (bad ? '<span class="x-badge x-badge--red">Low stock</span>' : '<span class="x-badge x-badge--green">In stock</span>') + "</div>" +
+              '<span class="x-big' + (bad ? " x-late" : "") + '">' + qtyTxt(s.qty, s.unit) + '</span><span class="x-meta">left · Minimum ' + qtyTxt(s.min, s.unit) + "</span>" + stockBar(s) + syncMark(s) + "</div>" +
+              statCard([[num(moved(s, "Out", 7)), "Used this week (" + esc(s.unit) + ")"], [num(moved(s, "In", 7)), "Added this week (" + esc(s.unit) + ")"], [d === null ? "—" : num(d), d === null ? "Not used lately" : "About " + (d === 1 ? "day" : "days") + " left"]]) +
+              '<div class="x-row">' + (ed ? '<button class="x-btn" onclick="AR.stockIn(' + q(s.id) + ')">Add stock</button>' : "") +
+              '<button class="x-btn' + (ed ? " x-btn--ghost" : "") + '" onclick="AR.stockOut(' + q(s.id) + ')">Use stock</button>' +
+              (ed ? '<button class="x-btn x-btn--ghost" onclick="AR.editItem(' + q(s.id) + ')">Edit</button>' : "") + "</div>" +
+              h2("Movement", '<span class="x-badge">' + rows.length + "</span>") +
+              list(rows.map(function (e) {
+                var who = e.byRole === "Owner" && S.role !== "Owner" ? "Owner" : shortName(e.by || "—");
+                var line = (e.kind === "In" ? "+ " : "− ") + qtyTxt(e.qty, s.unit) + " · " + esc(who) + (e.note ? " · " + esc(e.note) : "") + " · " + dShort(e.date);
+                return '<li><div class="x-list__main"><span class="' + (e.kind === "In" ? "x-mv-in" : "") + '">' + line + "</span></div></li>";
+              }), "No movement yet.") +
+              '<p class="x-note">Days left is the amount left divided by the average used each day over the last 14 days.</p>';
           },
 
           tasks: function () {
-            if (!canEdit()) return '<p class="x-empty">Your tasks are on Home.</p>';
-            var all = tasks().slice().sort(byDue), fl = S.taskF;
+            if (!canEdit()) return '<p class="x-empty">Your tasks are in My tasks on Home.</p>';
+            if (S.taskSec !== "All sections" && !hasAct(S.taskSec)) S.taskSec = "All sections";
+            var sec = S.taskSec, fl = S.taskF;
+            var all = tasks().filter(function (t) { return sec === "All sections" || t.cat === sec; }).sort(byDue);
             var shown = all.filter(function (t) { return fl === "All" || tStatus(t) === fl; });
-            var n = { All: all.length, Overdue: overdue().length, Done: all.filter(function (t) { return t.done; }).length };
+            var n = { All: all.length, Overdue: all.filter(function (t) { return tStatus(t) === "Overdue"; }).length, Done: all.filter(function (t) { return t.done; }).length };
             if (fl === "All") shown.sort(function (a, b) { return (a.done - b.done) || byDue(a, b); });
+            var where = sec === "All sections" ? "" : " in " + sec;
             return '<button class="x-btn x-add" onclick="AR.assignTask()">+ Assign task</button>' +
+              '<label class="x-field">Section<select onchange="AR.taskSec(this.value)">' + ["All sections"].concat(acts()).map(function (o) { return "<option" + (o === sec ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>" +
               '<div class="x-chips" role="group" aria-label="Filter tasks">' + ["All", "Overdue", "Done"].map(function (x) {
                 return '<button class="x-chipbtn' + (x === fl ? " is-on" : "") + '" aria-pressed="' + (x === fl) + '" onclick="AR.taskF(' + q(x) + ')">' + x + " (" + n[x] + ")</button>";
               }).join("") + "</div>" +
-              taskList(shown.map(function (t) { return taskRow(t, true); }), fl === "Overdue" ? "No overdue tasks." : fl === "Done" ? "No tasks done yet." : "No tasks yet. Tap + Assign task") +
-              '<p class="x-note">Workers mark their own tasks done on Home. A task not done by its due date shows as Overdue.</p>';
+              taskList(shown.map(function (t) { return taskRow(t, true); }), fl === "Overdue" ? "No overdue tasks" + where + "." : fl === "Done" ? "No tasks done yet" + where + "." : sec === "All sections" ? "No tasks yet. Tap + Assign task" : "No tasks" + where + " yet.") +
+              '<p class="x-note">Workers mark their own tasks done in My tasks. A task not done by its due date shows as Overdue.</p>';
           },
 
           notes: function () {
@@ -1965,7 +2106,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         /* ---------- frame ---------- */
         function bar(v) {
-          var isTab = TABS.some(function (t) { return t[0] === v.name; });
+          var isTab = tabList().some(function (t) { return t[0] === v.name; });
           var n = unread();
           return '<header class="x-bar' + (S.pick ? " x-bar--pick" : "") + '"><div class="x-bar__row">' +
             (isTab ? "" : '<button type="button" class="x-icon" onclick="AR.back()" aria-label="Back">' + ICON.back + "</button>") +
@@ -1990,7 +2131,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           return '<div class="x-farm"><button type="button" class="x-farmbtn" aria-haspopup="true" aria-expanded="' + !!S.pick + '" aria-controls="xpick" aria-label="Farm: ' + esc(F().name) + ', tap to switch" onclick="AR.pick()"><span>' + esc(F().name) + "</span>" + ICON.down + "</button>" + menu + "</div>";
         }
         function tabs() {
-          return '<nav class="x-tabs" aria-label="Main">' + TABS.map(function (t) {
+          var tl = tabList();
+          return '<nav class="x-tabs" aria-label="Main" style="grid-template-columns: repeat(' + tl.length + ', 1fr)">' + tl.map(function (t) {
             return '<button class="x-tab' + (S.tab === t[0] ? " is-on" : "") + '"' + (S.tab === t[0] ? ' aria-current="page"' : "") + ' onclick="AR.tab(' + q(t[0]) + ')"><span aria-hidden="true">' + t[1] + "</span>" + t[2] + "</button>";
           }).join("") + "</nav>";
         }
@@ -2013,18 +2155,18 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         /* intro slides, one set per role, shown once after each person's first log in */
         var ROLE_SLIDES = {
           Owner: [
-            ["🌱", "Your whole farm, in your pocket.", "Crops, animals, money and your team in one app. Works even with no network."],
+            ["🌱", "Your whole farm, in your pocket.", "Pick a section on Home: Poultry, Livestock or Crops. Works even with no network."],
             ["👥", "Add your team", "Create accounts for managers and workers. You decide who sees what."],
             ["💵", "Track your money", "See sales, costs and profit. Only you can see this."]
           ],
           Manager: [
-            ["👋", "Welcome, Manager", "Check the farm's records and keep work moving."],
+            ["👋", "Welcome, Manager", "Pick a section on Home: Poultry, Livestock or Crops."],
             ["✅", "Give tasks", "Assign jobs to workers and see when they are done."],
             ["👥", "Add workers", "Create worker accounts from the Team screen."]
           ],
           Worker: [
-            ["👋", "Welcome", "See your jobs for today in one place."],
-            ["✔️", "Mark Done", "Tap Mark Done when you finish a task."],
+            ["👋", "Welcome", "Pick a section on Home: Poultry, Livestock or Crops."],
+            ["✔️", "Mark Done", "Open My tasks on Home. Tap Mark Done when you finish a task."],
             ["✍️", "Add a record", "Log feeding, spraying or a sick animal in seconds."]
           ]
         };
@@ -2071,7 +2213,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var v = SU.v;
           var farm = suIn("farm", "Farm name", { ph: "e.g. Chipo's Farm" }) +
             '<div class="x-field"><label for="su-country">Country</label><select id="su-country" data-su="country" onchange="AR.suCountry(this.value)"' + suBad("country") + ">" + countryOpts(v.country) + "</select>" + suErr("country") + "</div>" +
-            suIn("loc", "Town or area", { ph: "e.g. Ruwa, Mashonaland East" });
+            suIn("loc", "Town or area", { ph: "e.g. Ruwa, Mashonaland East" }) +
+            '<fieldset class="x-field x-acts"><legend>What does your farm do?</legend><div class="x-acts__opts">' + ACTS.map(function (a) {
+              return '<label class="x-agree"><input type="checkbox" class="x-check" data-act value="' + a[2] + '"' + (v.acts.indexOf(a[2]) >= 0 ? " checked" : "") + suBad("acts") + "><span aria-hidden=\"true\">" + a[1] + "</span> " + a[2] + "</label>";
+            }).join("") + "</div>" + suErr("acts") + "</fieldset>";
           var phone = '<div class="x-field"><label for="su-phone">Phone number</label><div class="x-tel">' + ccBox('id="su-cc" data-su="cc"', v.cc) +
             '<input id="su-phone" data-su="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="' + esc(v.phone) + '" placeholder="77 123 4567"' + suBad("phone") + "></div>" + suErr("phone") + "</div>";
           return '<div class="x-login x-login--photo">' + band("Create farm", "For farm owners. Managers and workers get their account from the owner.") + '<div class="x-sheetcard">' +
@@ -2100,7 +2245,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             '<button type="button" class="x-btn x-btn--wide" onclick="AR.setPw()">Save and continue</button></div>' +
             '<button type="button" class="x-linkbtn" onclick="AR.cancelPw()">Back to log in</button></div></div>';
         }
-        function readSU() { document.querySelectorAll("#app [data-su]").forEach(function (el) { SU.v[el.getAttribute("data-su")] = el.type === "checkbox" ? el.checked : el.value; }); }
+        function readSU() {
+          document.querySelectorAll("#app [data-su]").forEach(function (el) { SU.v[el.getAttribute("data-su")] = el.type === "checkbox" ? el.checked : el.value; });
+          var ab = document.querySelectorAll("#app [data-act]");
+          if (ab.length) SU.v.acts = Array.prototype.filter.call(ab, function (el) { return el.checked; }).map(function (el) { return el.value; });
+        }
         function checkSU() {
           var v = SU.v, e = {}, x;
           if (!v.first.trim()) e.first = "Enter your first name";
@@ -2111,6 +2260,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           else if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === v.farm.trim().toLowerCase(); })) e.farm = "This farm already exists. Ask its owner to add you";
           if (!v.country || !CC[v.country]) e.country = "Choose your country";
           if (!v.loc.trim()) e.loc = "Enter your farm location";
+          if (!v.acts || !v.acts.length) e.acts = "Pick at least one";
           if (!v.user.trim()) e.user = "Choose a username";
           else if (/\s/.test(v.user.trim())) e.user = "No spaces in the username";
           else if (findAcct(v.user)) e.user = "This username is taken";
@@ -2123,7 +2273,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (isOff(a)) { toast(OFFMSG); return false; }
           if (a.mustChange) { PW = { v: { p1: "", p2: "" }, err: {}, acct: a, rem: false }; S.in = false; S.screen = "setpw"; render(); return false; }
           S.acct = a; S.farm = a.farm; S.role = roleOn(a.user, a.farm) || a.role; S.user = fullName(a); S.pick = false;
-          S.in = true; S.tab = "home"; S.view = { name: "home" }; S.stack = []; S.q = ""; S.animalType = "All";
+          S.in = true; S.tab = "home"; S.view = { name: "home" }; S.stack = []; S.q = ""; S.animalType = "All"; S.taskSec = "All sections"; S.od = {};
           SHOW.lp = false; SHOW.su = false; S.howto = !a.introSeen; S.slide = 0; a.introSeen = true;
           render();
           return true;
@@ -2138,7 +2288,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return;
           }
           var old = document.getElementById("xb"), top = keep && old ? old.scrollTop : 0;
-          app.innerHTML = bar(S.view) + (S.pick ? '<div class="x-scrim x-scrim--clear" onclick="AR.pick(false)"></div>' : "") + '<main class="x-body" id="xb">' + SCREENS[S.view.name](S.view) + "</main>" + tabs();
+          app.innerHTML = bar(S.view) + (S.pick ? '<div class="x-scrim x-scrim--clear" onclick="AR.pick(false)"></div>' : "") + '<main class="x-body' + (S.view.name === "home" ? " x-body--home" : "") + '" id="xb">' + SCREENS[S.view.name](S.view) + "</main>" + tabs();
           document.getElementById("xb").scrollTop = top;
           if (S.view.name === "search" && !keep) { var i = document.getElementById("q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
         }
@@ -2152,6 +2302,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               '<input id="sf-' + f.k + '" name="' + f.k + '" type="tel" inputmode="tel" value="' + esc(SHEET.v[f.k]) + '" placeholder="77 123 4567"></div></div>';
           }
           var v = SHEET.v[f.k]; if (v == null) v = f.def != null ? f.def : "";
+          if (f.type === "acts") return '<fieldset class="x-field x-acts"><legend>' + esc(f.label) + '</legend><div class="x-acts__opts">' + ACTS.map(function (a) {
+            return '<label class="x-agree"><input type="checkbox" class="x-check" data-sact="' + f.k + '" value="' + a[2] + '"' + ((v || []).indexOf(a[2]) >= 0 ? " checked" : "") + '><span aria-hidden="true">' + a[1] + "</span> " + a[2] + "</label>";
+          }).join("") + '</div><span class="x-meta">Tick at least one.</span></fieldset>';
           if (f.type === "country") return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '">' + countryOpts(v) + "</select></label>";
           if (f.opts) return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '"' + (f.re ? ' onchange="AR.reSheet()"' : "") + ">" + f.opts.map(function (o) { return "<option" + (String(o) === String(v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>";
           return '<label class="x-field">' + esc(f.label) + '<input name="' + f.k + '" type="' + (f.type || "text") + '"' + (f.type === "number" ? ' inputmode="decimal" min="0" step="any"' : "") + ' value="' + esc(v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + "></label>";
@@ -2168,7 +2321,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             SHEET.fields(SHEET.v).map(fieldHTML).join("") +
             '<div class="x-sheet__btns"><button type="button" class="x-btn x-btn--ghost" onclick="AR.closeSheet()">Cancel</button><button type="button" class="x-btn" onclick="AR.saveSheet()">Save</button></div></div>';
         }
-        function readSheet() { document.querySelectorAll("#sh [name]").forEach(function (el) { SHEET.v[el.name] = el.value; }); }
+        function readSheet() {
+          document.querySelectorAll("#sh [name]").forEach(function (el) { SHEET.v[el.name] = el.value; });
+          var g = {};
+          document.querySelectorAll("#sh [data-sact]").forEach(function (el) { var k = el.getAttribute("data-sact"); g[k] = g[k] || []; if (el.checked) g[k].push(el.value); });
+          Object.keys(g).forEach(function (k) { SHEET.v[k] = g[k]; });
+        }
 
         function ask(title, html) { SHEET = { title: title, html: html }; drawSheet(); }
         function btns(a, b) { return '<div class="x-sheet__btns"><button type="button" class="x-btn x-btn--ghost" onclick="' + a[1] + '">' + a[0] + '</button><button type="button" class="x-btn" onclick="' + b[1] + '">' + b[0] + "</button></div>"; }
@@ -2248,7 +2406,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return;
             }
             var v = SU.v, key = nid("farm");
-            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), country: CC[v.country].name, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), country: CC[v.country].name, acts: ACT_NAMES.filter(function (n) { return v.acts.indexOf(n) >= 0; }), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
             var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: "Owner", age: "", gender: "", email: v.email.trim(), phone: phoneJoin(v.cc, v.phone), nid: "", farm: key };
             ACCOUNTS.push(a);
             MEMBERS.push({ user: a.user, farm: key, role: "Owner" });
@@ -2336,9 +2494,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (myFarms().indexOf(k) < 0 || k === S.farm) { render(true); var fb = document.querySelector(".x-farmbtn"); if (fb) fb.focus({ preventScroll: true }); return; }
             /* the role is per farm: it decides the home and what this person can see there */
             var r = roleOn(S.acct.user, k), changed = r !== S.role;
-            S.farm = k; S.role = r; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All";
-            if (changed) { S.tab = "home"; S.view = { name: "home" }; }
-            else if (!SCREENS[S.view.name] || ["crop", "batch", "animal"].indexOf(S.view.name) >= 0) S.view = { name: S.tab };
+            S.farm = k; S.role = r; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All"; S.taskSec = "All sections"; S.od = {};
+            if (changed || !tabList().some(function (t) { return t[0] === S.tab; })) { S.tab = "home"; S.view = { name: "home" }; }
+            else if (!SCREENS[S.view.name] || ["crop", "batch", "animal", "stock"].indexOf(S.view.name) >= 0) S.view = { name: S.tab };
             render(); toast("Now showing " + F().name + (changed ? " as " + r : ""));
           },
           pick: function (on) {
@@ -2358,18 +2516,19 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             sheet("Add another farm", function () {
               return [{ k: "name", label: "Farm name", req: true, ph: "e.g. Janhi Farm 2" }, { k: "country", label: "Country", type: "country", def: isoByName(F().country) || "ZW" },
                 { k: "loc", label: "Town or area", req: true, ph: "e.g. Ruwa, Mashonaland East" },
-                { k: "main", label: "Main activity", opts: ["Crops", "Poultry", "Livestock", "Mixed"] }];
+                { k: "acts", label: "What does your farm do?", type: "acts", def: [] }];
             }, function (v) {
-              var name = v.name.trim();
+              var name = v.name.trim(), picked = ACT_NAMES.filter(function (n) { return (v.acts || []).indexOf(n) >= 0; });
               if (!v.country || !CC[v.country]) return "Choose your country";
+              if (!picked.length) return "Pick at least one";
               if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === name.toLowerCase(); })) return "A farm with this name already exists";
               /* a new empty farm, owned by the same account: no new login */
               var key = nid("farm");
-              DATA[key] = { name: name, location: v.loc.trim(), country: CC[v.country].name, main: v.main, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+              DATA[key] = { name: name, location: v.loc.trim(), country: CC[v.country].name, acts: picked, backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
               DATA[key].workers.push({ name: fullName(a), phone: a.phone, role: "Owner", user: a.user });
               DATA[key].activity.unshift({ text: "Farm created by " + fullName(a), date: TODAY, by: fullName(a), byRole: "Owner", added: TODAY });
               MEMBERS.push({ user: a.user, farm: key, role: "Owner" });
-              S.farm = key; S.role = "Owner"; S.tab = "home"; S.view = { name: "home" }; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All";
+              S.farm = key; S.role = "Owner"; S.tab = "home"; S.view = { name: "home" }; S.stack = []; S.q = ""; S.animalType = "All"; S.taskF = "All"; S.taskSec = "All sections"; S.od = {};
               var xb = document.getElementById("xb"); if (xb) xb.scrollTop = 0;
               return { msg: "New farm added. Switch farms from the top bar." };
             });
@@ -2461,20 +2620,23 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           addItem: function () {
             if (!canEdit()) return;
             sheet("Add item", function () {
-              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
+              return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, { k: "sec", label: "Section", opts: stockSecs(), def: S.view.name === "inventory" && stockSecs().indexOf(S.view.id) >= 0 ? S.view.id : "General" }, { k: "type", label: "Type", opts: STOCK_TYPES }, { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
-              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, qty: n, unit: v.unit.trim(), min: m });
+              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, sec: v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
+              if (n > 0) s.hist.push({ date: TODAY, kind: "In", qty: n, by: S.user, byRole: S.role, note: "Starting amount" });
               F().stock.push(s); log("Stock item added: " + s.name + ", " + qtyTxt(n, s.unit));
             });
           },
           editItem: function (id) {
             var s = find(F().stock, id); if (!s || !canEdit()) return;
             sheet("Edit " + s.name, function () {
-              return [{ k: "name", label: "Item name", req: true, def: s.name }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
+              return [{ k: "name", label: "Item name", req: true, def: s.name }, { k: "sec", label: "Section", opts: stockSecs(), def: secOf(s) }, { k: "type", label: "Type", opts: STOCK_TYPES, def: s.type }, { k: "qty", label: "Quantity", type: "number", req: true, def: s.qty }, { k: "unit", label: "Unit", req: true, def: s.unit }, { k: "min", label: "Minimum level", type: "number", req: true, def: s.min }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
-              s.name = v.name.trim(); s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
+              var diff = Math.round((n - Number(s.qty)) * 100) / 100;
+              if (diff) hist(s).push({ date: TODAY, kind: diff > 0 ? "In" : "Out", qty: Math.abs(diff), by: S.user, byRole: S.role, note: "Count corrected" });
+              s.name = v.name.trim(); s.sec = v.sec; s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
               if (!S.online && !s._p) { s._p = true; PEND.push(s); }
               log("Stock item changed: " + s.name);
             });
@@ -2485,7 +2647,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return [{ k: "n", label: "Amount added (" + s.unit + ")", type: "number", req: true }, { k: "note", label: "Note", ph: "e.g. Bought at Farm & City" }];
             }, function (v) {
               var n = Number(v.n); if (!(n > 0)) return "Enter an amount above 0";
-              s.qty = Number(s.qty) + n; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              move(s, "In", n, v.note);
               log("Stock added: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " (" + v.note.trim() + ")" : ""));
             });
           },
@@ -2496,10 +2658,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             }, function (v) {
               var n = Number(v.n); if (!(n > 0)) return "Enter an amount above 0";
               if (n > Number(s.qty)) return "Only " + qtyTxt(s.qty, s.unit) + " left";
-              s.qty = Math.round((Number(s.qty) - n) * 100) / 100; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              move(s, "Out", n, v.note);
               log("Stock used: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " for " + v.note.trim() : ""));
             });
           },
+          invSec: function (sec) { S.view.id = sec === "All" ? undefined : sec; render(true); },
           addCrop: function () {
             sheet("Add crop", function () {
               return [{ k: "name", label: "Crop name", req: true, ph: "e.g. Maize" }, { k: "variety", label: "Variety", ph: "e.g. SC727" }, { k: "field", label: "Field", req: true, ph: "e.g. Field A" },
@@ -2632,11 +2795,31 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
           /* tasks */
           openTasks: function (fl) {
-            if (!canEdit()) { AR.tab("home"); return; }
+            if (!canEdit()) { AR.myTasks(); return; }
             S.taskF = fl || "All";
             if (S.view.name === "tasks") render(true); else AR.go("tasks");
           },
           taskF: function (fl) { S.taskF = fl; render(true); },
+          taskSec: function (s) { S.taskSec = s; render(true); },
+          myTasks: function () { if (S.view.name === "mytasks") render(true); else AR.go("mytasks"); },
+          odToggle: function (sec) {
+            S.od[sec] = !S.od[sec]; render(true);
+            var b = document.querySelector('.x-od__btn[aria-controls="od-' + sec + '"]'); if (b) b.focus({ preventScroll: true });
+          },
+          editActs: function () {
+            if (S.role !== "Owner") return;
+            var f = F();
+            sheet("Farm activities", function () {
+              return [{ k: "acts", label: "What does " + f.name + " do?", type: "acts", def: acts().slice() }];
+            }, function (v) {
+              var picked = ACT_NAMES.filter(function (n) { return (v.acts || []).indexOf(n) >= 0; });
+              if (!picked.length) return "Pick at least one";
+              f.acts = picked;
+              if (!tabList().some(function (t) { return t[0] === S.tab; })) { S.tab = "home"; S.view = { name: "home" }; S.stack = []; }
+              log("Farm activities: " + picked.join(", "));
+              return { msg: "Farm activities saved" };
+            });
+          },
           taskDone: function (id) {
             var t = find(tasks(), id); if (!t) return;
             if (S.role === "Worker" && t.to !== S.user) return;
@@ -2644,13 +2827,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (t.done) log((S.acct ? S.acct.first : S.user.split(" ")[0]) + " finished: " + t.title);
             render(true); toast(t.done ? "Well done. Task marked Done" : "Marked not done");
           },
-          assignTask: function () {
+          assignTask: function (cat) {
             if (!canEdit()) return;
             var who = workerList();
             if (!who.length) { toast(S.role === "Owner" ? "Add a worker or manager first" : "Add a worker first"); return; }
             sheet("Assign task", function () {
               return [{ k: "to", label: S.role === "Owner" ? "Give to" : "Give to worker", opts: who }, { k: "title", label: "Task name", req: true, ph: "e.g. Clean chicken house" },
-                { k: "cat", label: "Category", opts: TCATS, def: "General" },
+                { k: "cat", label: "Section", opts: TCATS.filter(function (c) { return c === "General" || hasAct(c) || c === cat; }), def: cat || "General" },
                 { k: "due", label: "Due date", type: "date", def: TODAY, req: true }, { k: "time", label: "Due time", type: "time", def: "08:00" }, { k: "pri", label: "Priority", opts: PRI, def: "Normal" }, { k: "note", label: "Note (optional)", ph: "e.g. Use the new bedding" }];
             }, function (v) {
               var t = mark({ id: nid("t"), title: v.title.trim(), cat: v.cat || "General", to: v.to, due: v.due, time: /^\d{2}:\d{2}$/.test(v.time || "") ? v.time : "08:00", pri: v.pri, note: String(v.note || "").trim(), done: false });
@@ -2704,9 +2887,21 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               b.deaths.unshift(mark({ date: v.date, n: n, cause: String(v.cause || "").trim() })); log("Deaths: " + n + " birds in " + b.no);
             });
           },
-          quickStock: function () {
-            var st = F().stock;
-            if (!st.length) { toast("No stock items yet"); return; }
+          quickAnimalRec: function () {
+            var as = F().animals;
+            if (!as.length) { toast("No animals yet"); return; }
+            var names = as.map(function (a) { return a.tag + " " + a.type + (a.breed ? " (" + a.breed + ")" : ""); });
+            sheet("Add animal record", function () {
+              return [{ k: "a", label: "Animal", opts: names }, { k: "type", label: "Type", opts: REC.map(function (r) { return r[1]; }) }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "text", label: "Details", req: true, ph: "e.g. Dewormed with Ivermectin" }];
+            }, function (v) {
+              var a = as[Math.max(0, names.indexOf(v.a))], key = REC.filter(function (r) { return r[1] === v.type; })[0][0];
+              a.rec[key].unshift(mark({ date: v.date, text: v.text.trim() }));
+              log(v.type + ": " + a.tag + ", " + v.text.trim());
+            });
+          },
+          quickStock: function (sec) {
+            var st = F().stock.filter(function (s) { return !sec || secOf(s) === sec || secOf(s) === "General"; });
+            if (!st.length) { toast(sec ? "No " + sec + " or General stock yet" : "No stock items yet"); return; }
             var names = st.map(function (s) { return s.name + " (" + qtyTxt(s.qty, s.unit) + " left)"; });
             sheet("Use stock", function () {
               return [{ k: "s", label: "Item", opts: names }, { k: "n", label: "Amount used", type: "number", req: true }, { k: "note", label: "Used for", ph: "e.g. Batch B-002" }];
@@ -2714,7 +2909,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               var s = st[Math.max(0, names.indexOf(v.s))], n = Number(v.n);
               if (!(n > 0)) return "Enter an amount above 0";
               if (n > Number(s.qty)) return "Only " + qtyTxt(s.qty, s.unit) + " left";
-              s.qty = Math.round((Number(s.qty) - n) * 100) / 100; if (!S.online && !s._p) { s._p = true; PEND.push(s); }
+              move(s, "Out", n, v.note);
               log("Stock used: " + qtyTxt(n, s.unit) + " of " + s.name + (v.note ? " for " + v.note.trim() : ""));
             });
           },
