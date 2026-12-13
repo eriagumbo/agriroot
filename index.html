@@ -1293,7 +1293,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
         function usd(n) { return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
         function num(n) { return Number(n || 0).toLocaleString("en-US"); }
-        var uid = 100;
+        var uid = 100 + Math.floor(Math.random() * 90000) * 10;
         function nid(p) { uid += 1; return p + uid; }
         function sum(a, k) { return a.reduce(function (t, x) { return t + Number(x[k] || 0); }, 0); }
 
@@ -1351,7 +1351,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             batches: [
               { id: "b1", no: "B-001", type: "Broilers", breed: "Cobb 500", start: 500, intro: "2026-10-14",
                 feeding: [{ feed: "Broiler starter crumbs", times: "06:00, 12:00, 17:00" }],
-                vacc: [{ date: "2026-10-21", vaccine: "Newcastle", done: true }, { date: "2026-11-12", vaccine: "Gumboro", done: false }],
+                vacc: [{ date: "2026-10-21", vaccine: "Newcastle", done: true }, { date: "2026-11-12", vaccine: "Fowl pox", done: false }],
                 deaths: [{ date: "2026-10-18", n: 6, cause: "Cold night" }, { date: "2026-11-09", n: 4, cause: "Unknown" }], sales: [] },
               { id: "b2", no: "B-002", type: "Layers", breed: "Hy-Line Brown", start: 300, intro: "2026-06-01",
                 feeding: [{ feed: "Layers mash", times: "07:00, 15:00" }],
@@ -1380,7 +1380,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             reminders: [
               { id: "r1", title: "Top dress maize with AN", type: "Fertiliser", date: "2026-11-08", link: "Maize (Field A)", done: false },
               { id: "r2", title: "Order layers mash, 10 bags", type: "Feeding", date: "2026-11-10", link: "B-002", done: false },
-              { id: "r3", title: "Gumboro vaccine", type: "Vaccination", date: "2026-11-12", link: "B-001", done: false },
+              { id: "r3", title: "Fowl pox vaccine", type: "Vaccination", date: "2026-11-12", link: "B-001", done: false },
               { id: "r4", title: "Pregnancy check, Dr Moyo", type: "Vet visit", date: "2026-11-14", link: "C-014", done: false },
               { id: "r5", title: "Newcastle booster", type: "Vaccination", date: "2026-11-20", link: "B-002", done: false },
               { id: "r6", title: "Pick first tomatoes", type: "Harvest", date: "2026-11-25", link: "Tomatoes (Garden)", done: false },
@@ -1396,7 +1396,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             ],
             workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "Tendai Moyo", role: "Manager", user: "tendai", phone: "+263 77 234 5678" }, { name: "Kuda Ncube", role: "Manager", phone: "+263 78 456 7890" }, { name: "Farai Chikore", role: "Worker", user: "farai", phone: "+263 71 345 6789" }, { name: "Rudo Sibanda", role: "Worker", phone: "+263 77 567 8901" }],
             tasks: [
-              { id: "t1", title: "Broiler Batch #B-04: Gumboro Booster", cat: "Poultry", to: "Farai Chikore", due: "2026-11-10", time: "10:00", pri: "High", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
+              { id: "t1", title: "Broiler Batch #B-04: Fowl pox vaccine", cat: "Poultry", to: "Farai Chikore", due: "2026-11-10", time: "10:00", pri: "High", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
               { id: "t2", title: "Field A Maize: Ammonium Nitrate (AN) Top-Dressing", cat: "Crops", to: "Rudo Sibanda", due: "2026-11-11", time: "07:00", pri: "Normal", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
               { id: "t3", title: "Steer #JN-019: Vet Follow-up & Dip Check", cat: "Livestock", to: "Farai Chikore", due: "2026-11-11", time: "09:30", pri: "Normal", note: "", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-09" },
               { id: "t4", title: "Field C Tomatoes: Harvest 60 Crates", cat: "Crops", to: "Rudo Sibanda", due: "2026-11-12", time: "06:00", pri: "Normal", note: "", done: false, by: "Tendai Moyo", byRole: "Manager", added: "2026-11-09" },
@@ -1415,7 +1415,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "e3", date: "2026-11-06", cat: "Fertiliser", what: "Ammonium nitrate, 8 bags", amount: 310 },
               { id: "e4", date: "2026-11-04", cat: "Chemicals", what: "Ampligo for armyworm", amount: 95 },
               { id: "e5", date: "2026-11-04", cat: "Fuel", what: "Diesel, 60 litres", amount: 90 },
-              { id: "e6", date: "2026-11-02", cat: "Vet & medicine", what: "Gumboro vaccine and vitamins", amount: 85 }
+              { id: "e6", date: "2026-11-02", cat: "Vet & medicine", what: "Fowl pox vaccine and vitamins", amount: 85 }
             ],
             stock: [
               { id: "s1", name: "Broiler starter feed", type: "Feed", sec: "Poultry", qty: 25, unit: "bags", min: 10 },
@@ -1525,6 +1525,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             });
           });
         });
+
+        (function () {
+          var w = wkStart(TODAY);
+          DATA.janhi.reports = [
+            { id: "rp1", kind: "Weekly", by: "Farai Chikore", byRole: "Worker", to: "Manager", date: addDays(w, -3), added: addDays(w, -3), from: addDays(w, -7), good: "Cleaned both chicken houses. Fed the poultry on time every day.", problems: "Two poultry died. The water tank leaks.", needs: "A new water pipe." },
+            { id: "rp2", kind: "Weekly", by: "Tendai Moyo", byRole: "Manager", to: "Owner", date: addDays(w, -2), added: addDays(w, -2), from: addDays(w, -7), good: "Egg sales went well. The maize is growing well.", problems: "Layer mash is running low. The water tank leaks.", needs: "10 bags of layer mash and a water pipe." }
+          ];
+        })();
 
         /* ---------- state ---------- */
         var S = { slide: 0, howto: false, in: false, screen: "welcome", acct: null, role: "Owner", user: "", farm: "janhi", online: true, tab: "home", view: { name: "home" }, stack: [], q: "", animalType: "All", taskF: "All", taskSec: "All sections", od: {} };
@@ -1847,7 +1855,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function secRecs(sec) { var f = F(); f.secRecs = f.secRecs || {}; return f.secRecs[sec] || (f.secRecs[sec] = []); }
         function secSales(sec) { return F().income.filter(function (r) { return r.sec === sec; }).sort(byDate); }
         function saleList(sec) {
-          var rows = secSales(sec).slice(0, 6), own = S.role === "Owner";
+          var rows = secSales(sec).slice(0, 6), own = canEdit();
           return h2("Sales", '<span class="x-badge">' + secSales(sec).length + "</span>") + list(rows.map(function (r) {
             return li(esc(r.what), (r.buyer ? "Sold to " + esc(r.buyer) + " · " : "") + fmt(r.date) + (r.by ? "" : ""), own ? usd(r.amount) : "", r);
           }), "No sales yet. Tap Sale.");
@@ -1877,8 +1885,47 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function statCard(cells, two, meta) {
           return '<div class="x-card"><div class="x-stat' + (two ? " x-stat--2" : "") + '">' + cells.map(function (c) { return "<div><b>" + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("") + "</div>" + (meta ? '<span class="x-meta">' + meta + "</span>" : "") + "</div>";
         }
+        /* ---------- weekly and monthly reports ---------- */
+        function reps() { return F().reports || (F().reports = []); }
+        function wkStart(d) { var x = D(d); return addDays(d, -((x.getDay() + 6) % 7)); }
+        function monStart(d) { return String(d).slice(0, 7) + "-01"; }
+        function monEndIn() { var x = D(TODAY); var e = new Date(x.getFullYear(), x.getMonth() + 1, 0); return days(TODAY, ymd(e)); }
+        function repTo() { return S.role === "Worker" ? "Manager" : S.role === "Manager" ? "Owner" : ""; }
+        function repSent(kind) { var from = kind === "Monthly" ? monStart(TODAY) : wkStart(TODAY); return reps().some(function (r) { return r.by === S.user && r.kind === kind && r.date >= from; }); }
+        function repKey(r) { return S.farm + "|" + S.user + "|rp:" + r.id; }
+        function inbox() { return reps().filter(function (r) { return r.by !== S.user && (S.role === "Owner" || (S.role === "Manager" && r.to === "Manager")); }).sort(byDate); }
+        function newReps() { return inbox().filter(function (r) { return (S.role === "Owner" ? r.to === "Owner" : true) && !READ[repKey(r)]; }); }
+        function farmSnap(from) {
+          var f = F(), money = canEdit();
+          var sales = f.income.filter(function (r) { return r.date >= from && r.date <= TODAY; }).map(function (r) { return r.amount; });
+          f.batches.forEach(function (b) { b.sales.forEach(function (s) { if (s.date >= from && s.date <= TODAY) sales.push(s.price); }); });
+          var spent = f.expenses.filter(function (r) { return r.date >= from && r.date <= TODAY; }).reduce(function (t, r) { return t + Number(r.amount || 0); }, 0);
+          var got = sales.reduce(function (t, a) { return t + Number(a || 0); }, 0);
+          var done = tasks().filter(function (t) { return t.done && (t.doneOn || t.due) >= from; }).length;
+          var dead = f.batches.reduce(function (n, b) { return n + sum(b.deaths.filter(function (d) { return d.date >= from && d.date <= TODAY; }), "n"); }, 0);
+          var used = f.stock.reduce(function (n, s) { return n + hist(s).filter(function (e) { return e.kind === "Out" && e.date >= from && e.date <= TODAY; }).length; }, 0);
+          var cells = [[num(done), "Tasks done"], [num(overdue().length), "Tasks overdue"], [num(sales.length), "Sales"]];
+          if (hasAct("Poultry")) cells.push([num(dead), "Poultry deaths"]);
+          cells.push([num(used), "Times stock used"], [num(lowStock().length), "Items low on stock"]);
+          if (money) cells.push([usd0(got), "Money in"], [usd0(spent), "Money out"], [usd0(got - spent), "Profit"]);
+          return cells;
+        }
+        function repRow(r, mine) {
+          var isNew = !mine && newReps().indexOf(r) >= 0;
+          var who = mine ? "To the " + r.to : whoBy(r) + " (" + r.byRole + ")";
+          return '<li><button onclick="AR.openRep(' + q(r.id) + ')"><span aria-hidden="true">📝</span><span class="x-list__main"><span>' + (isNew ? "<b>" : "") + esc(r.kind) + " report" + (isNew ? "</b>" : "") + '</span><span class="x-meta">' + esc(who) + " · " + fmt(r.date) + "</span></span>" + (isNew ? '<span class="x-badge x-badge--red">New</span>' : "") + "</button></li>";
+        }
         function notes() {
           var out = [], me = S.user, boss = S.role !== "Worker";
+          newReps().forEach(function (r) { out.push({ id: "rp:" + r.id, icon: "📝", text: "New " + r.kind.toLowerCase() + " report from " + whoBy(r), meta: r.byRole + " · " + fmt(r.date), act: "AR.openRep(" + q(r.id) + ")" }); });
+          if (repTo()) {
+            if (!repSent("Weekly")) out.push({ id: "wr:" + wkStart(TODAY), icon: "🗓️", text: "Weekly report due: send it to the " + repTo(), meta: "Every week · Due " + fmt(addDays(wkStart(TODAY), 6)), late: false, act: "AR.sendRep('Weekly')" });
+            if (monEndIn() <= 5 && !repSent("Monthly")) out.push({ id: "mr:" + monStart(TODAY), icon: "🗓️", text: "Monthly report due: send it to the " + repTo(), meta: "End of " + monthName(), act: "AR.sendRep('Monthly')" });
+          }
+          if (boss) {
+            out.push({ id: "ws:" + wkStart(TODAY), icon: "📊", text: "Weekly farm summary is ready", meta: "Week from " + fmt(wkStart(TODAY)), act: "AR.repPeriod('week')" });
+            if (monEndIn() <= 3) out.push({ id: "ms:" + monStart(TODAY), icon: "📊", text: "Monthly farm summary for " + monthName() + " is ready", meta: "End of month", act: "AR.repPeriod('month')" });
+          }
           tasks().filter(function (t) { return !t.done; }).sort(byDue).forEach(function (t) {
             var late = tStatus(t) === "Overdue";
             if (t.to === me) out.push({ id: (late ? "o:" : "a:") + t.id, icon: late ? "⏰" : "✅", text: (late ? "Overdue: " : "New task for you: ") + t.title, meta: (t.by ? "From " + whoBy(t) + " · " : "") + "Due " + fmt(t.due), late: late, act: boss ? "AR.noteOpen('tasks'," + q(t.cat || "General") + "," + q(late ? "Overdue" : "All") + ")" : "AR.myTasks()" });
@@ -2005,7 +2052,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 return '<li><input type="checkbox" class="x-check" aria-label="' + esc(r.vaccine) + ' done"' + (r.done ? " checked" : "") + ' onchange="AR.vacDone(' + q(b.id) + "," + i + ')"><div class="x-list__main"><span>' + esc(r.vaccine) + '</span><span class="x-meta">' + (r.done ? "Done" : "Not done") + "</span>" + syncMark(r) + '</div><span class="x-list__side' + (late ? " x-late" : "") + '">' + (late ? "Overdue<br>" : r.done ? "" : "Due<br>") + fmt(r.date) + "</span></li>";
               }), "No vaccinations yet.") +
               h2("Deaths") + list(b.deaths.map(function (r) { return li(r.n + " poultry", "Cause: " + esc(r.cause || "—"), fmt(r.date), r); }), "No deaths.") +
-              h2("Sales") + list(b.sales.map(function (r) { return S.role === "Owner" ? li(r.n + " poultry · " + usd(r.price), usd(r.price / r.n) + " each", fmt(r.date), r) : li(r.n + " poultry sold", "", fmt(r.date), r); }), "No sales yet.") +
+              h2("Sales") + list(b.sales.map(function (r) { return canEdit() ? li(r.n + " poultry · " + usd(r.price), usd(r.price / r.n) + " each", fmt(r.date), r) : li(r.n + " poultry sold", "", fmt(r.date), r); }), "No sales yet.") +
               delBtn("batch", b.id, "batch");
           },
 
@@ -2060,10 +2107,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               item("🔔", "Notifications", "AR.go('notes')", unread() ? unread() + " new" : "") +
               item("🗓️", "Reminders", "AR.go('reminders')", n ? n + " due" : "") +
               (S.role === "Owner" ? item("👥", "Team", "AR.go('workers')", f.workers.filter(function (w) { return w.role !== "Owner"; }).length + " people" + (pendingHere().length ? " · " + pendingHere().length + " waiting" : "")) : S.role === "Manager" ? item("👥", "Workers", "AR.go('workers')", f.workers.filter(function (w) { return w.role === "Worker" && !w.pending; }).length + " workers" + (pendingHere().length ? " · " + pendingHere().length + " waiting" : "")) : "") +
-              (S.role === "Owner" ? item("💵", "Finance", "AR.go('finance')", usd0(sum(incomeRows(), "amount") - sum(expenseRows(), "amount")) + " profit") : "") +
+              (canEdit() ? item("💵", "Finance", "AR.go('finance')", usd0(sum(incomeRows(), "amount") - sum(expenseRows(), "amount")) + " profit") : "") +
               item("📦", "Inventory", "AR.go('inventory')", lowStock().length ? lowStock().length + " low" : "") +
-              (S.role === "Owner" ? item("📊", "Reports", "AR.go('reports')") : "") +
-              (S.role === "Owner" ? item("🧺", "Farm activities", "AR.editActs()", acts().join(", ")) : "") +
+              item("📊", "Reports", "AR.go('reports')", newReps().length ? newReps().length + " new" : !repSent("Weekly") && S.role !== "Owner" ? "Due" : "") +
+              (canEdit() ? item("🧺", "Farm activities", "AR.editActs()", acts().join(", ")) : "") +
               (S.role === "Owner" ? item("🏡", "Add another farm", "AR.addFarm()", myFarms().length + (myFarms().length === 1 ? " farm" : " farms")) : "") +
               item("☁️", "Backup", "AR.go('backup')", esc(f.backup)) +
               item("📖", "How to use AgriRoot", "AR.howto()") +
@@ -2119,21 +2166,33 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
 
           reports: function () {
-            var f = F();
-            if (S.role !== "Owner") return '<p class="x-empty">Only the farm owner can see reports.</p>';
-            var started = sum(f.batches, "start");
-            var al = f.batches.reduce(function (t, b) { return t + alive(b); }, 0);
-            var dead = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
-            var byStage = STAGES.map(function (s) { return [s, f.crops.filter(function (c) { return c.stage === s; }).length]; }).filter(function (r) { return r[1]; });
-            var byType = ["Cattle", "Goat", "Pig"].map(function (t) { return [t, f.animals.filter(function (a) { return a.type === t; }).length]; }).filter(function (r) { return r[1]; });
-            return h2("Poultry") + '<div class="x-card"><div class="x-stat"><div><b>' + num(al) + "</b><span>Alive now</span></div><div><b>" + num(started) + "</b><span>Started</span></div><div><b>" + (started ? ((dead / started) * 100).toFixed(1) : "0") + '%</b><span>Deaths</span></div></div><span class="x-meta">' + num(dead) + " died, " + num(started - al - dead) + " sold.</span></div>" +
-              h2("Crops by stage") + bars(byStage, "Number of crops at each growth stage") +
-              h2("Animals by type") + bars(byType, "Number of animals of each type") +
-              '<button class="x-btn x-btn--wide" onclick="AR.toast(\'Report ready (demo)\')">Download report (PDF)</button>';
+            var f = F(), per = S.repP || "week", from = per === "month" ? monStart(TODAY) : wkStart(TODAY), to = repTo();
+            var mine = reps().filter(function (r) { return r.by === S.user; }).sort(byDate), box = inbox();
+            var out = '<div class="x-chips" role="group" aria-label="Summary period">' + [["week", "This week"], ["month", "This month"]].map(function (x) {
+              return '<button class="x-chipbtn' + (x[0] === per ? " is-on" : "") + '" aria-pressed="' + (x[0] === per) + '" onclick="AR.repPeriod(' + q(x[0]) + ')">' + x[1] + "</button>";
+            }).join("") + "</div>" +
+              h2("Farm summary") + statCard(farmSnap(from), false, "From " + fmt(from) + " to " + fmt(TODAY) + ". Made by AgriRoot from what everyone recorded.");
+            if (to) {
+              var w = repSent("Weekly"), m = repSent("Monthly");
+              out += h2("Send a report to the " + to) + '<div class="x-card"><span class="x-card__title">' + (w ? "✅ Weekly report sent this week" : "⏰ Weekly report not sent yet") + '</span><span class="x-meta">Send one every week, by ' + fmt(addDays(wkStart(TODAY), 6)) + ". Monthly report: " + (m ? "sent ✅" : "send at the end of " + monthName()) + ".</span></div>" +
+                '<div class="x-row"><button class="x-btn" onclick="AR.sendRep(\'Weekly\')">+ Weekly report</button><button class="x-btn x-btn--ghost" onclick="AR.sendRep(\'Monthly\')">+ Monthly report</button></div>';
+            }
+            if (S.role !== "Worker") out += h2(S.role === "Owner" ? "Reports from your team" : "Reports from workers", newReps().length ? '<span class="x-badge x-badge--red">' + newReps().length + " new</span>" : "") + '<ul class="x-list x-menu">' + box.map(function (r) { return repRow(r, false); }).join("") + "</ul>" + (box.length ? "" : '<p class="x-empty">No reports yet.</p>');
+            if (to) out += h2("Reports I sent") + (mine.length ? '<ul class="x-list x-menu">' + mine.map(function (r) { return repRow(r, true); }).join("") + "</ul>" : '<p class="x-empty">You have not sent a report yet.</p>');
+            if (S.role === "Owner") {
+              var started = sum(f.batches, "start"), al = f.batches.reduce(function (t, b) { return t + alive(b); }, 0), dead = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
+              var byStage = STAGES.map(function (s) { return [s, f.crops.filter(function (c) { return c.stage === s; }).length]; }).filter(function (r) { return r[1]; });
+              var byType = ["Cattle", "Goat", "Pig"].map(function (t) { return [t, f.animals.filter(function (a) { return a.type === t; }).length]; }).filter(function (r) { return r[1]; });
+              out += (hasAct("Poultry") ? h2("Poultry overall") + '<div class="x-card"><div class="x-stat"><div><b>' + num(al) + "</b><span>Alive now</span></div><div><b>" + num(started) + "</b><span>Started</span></div><div><b>" + (started ? ((dead / started) * 100).toFixed(1) : "0") + '%</b><span>Deaths</span></div></div><span class="x-meta">' + num(dead) + " died, " + num(started - al - dead) + " sold.</span></div>" : "") +
+                (hasAct("Crops") ? h2("Crops by stage") + bars(byStage, "Number of crops at each growth stage") : "") +
+                (hasAct("Livestock") ? h2("Animals by type") + bars(byType, "Number of animals of each type") : "") +
+                '<button class="x-btn x-btn--wide" onclick="AR.toast(\'Report ready (demo)\')">Download report (PDF)</button>';
+            }
+            return out;
           },
 
           finance: function () {
-            if (S.role !== "Owner") return '<p class="x-empty">Only the farm owner can see money records.</p>';
+            if (!canEdit()) return '<p class="x-empty">Only the owner and managers can see money records.</p>';
             var inc = incomeRows(), exp = expenseRows();
             var ti = sum(inc, "amount"), te = sum(exp, "amount"), pr = ti - te;
             var byCat = EXP_CATS.map(function (c) { return [c, sum(exp.filter(function (e) { return e.cat === c; }), "amount")]; }).filter(function (r) { return r[1]; });
@@ -2452,7 +2511,28 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           render();
           return true;
         }
+        /* live updates: every open AgriRoot tab on this phone gets changes at once (real app: Firebase, across all phones) */
+        var LIVE = null, LIVE_LAST = "", LIVE_IN = false;
+        try { LIVE = new BroadcastChannel("agriroot-live"); } catch (e) { LIVE = null; }
+        function liveState() { try { return JSON.stringify({ d: DATA, a: ACCOUNTS, m: MEMBERS }); } catch (e) { return ""; } }
+        function livePush() {
+          if (!LIVE || LIVE_IN) return;
+          var s = liveState();
+          if (LIVE_LAST && s && s !== LIVE_LAST) { try { LIVE.postMessage(s); } catch (e) {} }
+          LIVE_LAST = s;
+        }
+        if (LIVE) LIVE.onmessage = function (e) {
+          var o; try { o = JSON.parse(e.data); } catch (x) { return; }
+          Object.keys(DATA).forEach(function (k) { delete DATA[k]; });
+          Object.keys(o.d).forEach(function (k) { DATA[k] = o.d[k]; });
+          ACCOUNTS = o.a; MEMBERS = o.m;
+          if (S.acct) S.acct = findAcct(S.acct.user) || S.acct;
+          LIVE_LAST = e.data;
+          LIVE_IN = true;
+          try { if (!S.in || DATA[S.farm]) { render(true); if (S.in) toast("Updated just now"); } } finally { LIVE_IN = false; }
+        };
         function render(keep) {
+          livePush();
           var app = document.getElementById("app");
           if (S.in && S.howto) { app.innerHTML = slidesHTML(); return; }
           if (!S.in) {
@@ -2773,7 +2853,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
 
           addIncome: function () {
-            if (S.role !== "Owner") return;
+            if (!canEdit()) return;
             sheet("Add income", function () {
               return [{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "what", label: "What was sold", req: true, ph: "e.g. Tomatoes, 40 crates" }, { k: "src", label: "Type", opts: INC_SRC }, { k: "amount", label: "Amount (USD)", type: "number", req: true }];
             }, function (v) {
@@ -2783,7 +2863,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             });
           },
           addExpense: function () {
-            if (S.role !== "Owner") return;
+            if (!canEdit()) return;
             sheet("Add expense", function () {
               return [{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "cat", label: "Category", opts: EXP_CATS }, { k: "what", label: "What you paid for", req: true, ph: "e.g. Layer mash, 10 bags" }, { k: "amount", label: "Amount (USD)", type: "number", req: true }];
             }, function (v) {
@@ -2881,7 +2961,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             sheet("Add record: " + b.no, function (v) {
               var t = v.type || "Feeding", base = [{ k: "type", label: "Type", opts: S.role === "Owner" ? ["Feeding", "Vaccination", "Death", "Sale"] : ["Feeding", "Vaccination", "Death"], re: true }];
               if (t === "Feeding") return base.concat([{ k: "feed", label: "Feed type", req: true, ph: "e.g. Grower pellets" }, { k: "times", label: "Times", req: true, ph: "e.g. 06:00, 17:00" }]);
-              if (t === "Vaccination") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "vaccine", label: "Vaccine", req: true, ph: "e.g. Gumboro" }, { k: "done", label: "Status", opts: ["Not done", "Done"] }]);
+              if (t === "Vaccination") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "vaccine", label: "Vaccine", req: true, ph: "e.g. Fowl pox" }, { k: "done", label: "Status", opts: ["Not done", "Done"] }]);
               if (t === "Death") return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "cause", label: "Cause", ph: "e.g. Disease" }]);
               return base.concat([{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
             }, function (v) {
@@ -3073,7 +3153,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var b = document.querySelector('.x-od__btn[aria-controls="od-' + sec + '"]'); if (b) b.focus({ preventScroll: true });
           },
           editActs: function () {
-            if (S.role !== "Owner") return;
+            if (!canEdit()) return;
             var f = F();
             sheet("Farm activities", function () {
               return [{ k: "acts", label: "What does " + f.name + " do?", type: "acts", def: acts().slice() }];
@@ -3223,6 +3303,34 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             var a = myActs().filter(function (x) { return x[2] === sec; })[0], tab = a ? a[0] : "more";
             if (name === "tasks") { S.taskF = fl || "All"; if (!a) S.taskSec = "All sections"; }
             S.tab = tab; S.stack = [{ name: tab }]; S.view = { name: name }; render();
+          },
+          repPeriod: function (p) { S.repP = p; if (S.view.name === "reports") render(true); else { S.tab = "more"; S.stack = [{ name: "more" }]; S.view = { name: "reports" }; render(); } },
+          sendRep: function (kind) {
+            var to = repTo(); if (!to) return;
+            if (S.view.name !== "reports") { S.tab = "more"; S.stack = [{ name: "more" }]; S.view = { name: "reports" }; render(); }
+            sheet((kind || "Weekly") + " report to the " + to, function () {
+              return [{ k: "kind", label: "Report type", opts: ["Weekly", "Monthly"], def: kind || "Weekly" }, { type: "note", label: "AgriRoot adds the farm summary (tasks, sales, deaths, stock) by itself." },
+                { k: "good", label: "What went well", req: true, ph: "e.g. Fed the poultry on time every day" }, { k: "problems", label: "Problems", ph: "e.g. The water tank leaks" }, { k: "needs", label: "What we need", ph: "e.g. 10 bags of layer mash" }];
+            }, function (v) {
+              var good = String(v.good || "").trim(); if (!good) return "Say what went well";
+              var k = v.kind || kind || "Weekly", from = k === "Monthly" ? monStart(TODAY) : wkStart(TODAY);
+              reps().unshift(mark({ id: nid("rp"), kind: k, to: to, date: TODAY, good: good, problems: String(v.problems || "").trim(), needs: String(v.needs || "").trim(), snap: farmSnap(from), from: from }));
+              log(k + " report sent to the " + to);
+              return { msg: "Report sent. The " + to + " gets a notification" };
+            });
+          },
+          openRep: function (id) {
+            var r = find(reps(), id); if (!r) return;
+            READ[repKey(r)] = true;
+            if (S.view.name !== "reports") { S.tab = "more"; S.stack = [{ name: "more" }]; S.view = { name: "reports" }; }
+            render(true);
+            var from = r.from || (r.kind === "Monthly" ? monStart(r.date) : wkStart(r.date));
+            var cells = r.snap || farmSnap(from);
+            if (!canEdit()) cells = cells.filter(function (c) { return ["Money in", "Money out", "Profit"].indexOf(c[1]) < 0; });
+            function part(t, x) { return x ? h2(t) + '<p class="x-meta">' + esc(x) + "</p>" : ""; }
+            ask(r.kind + " report", "<h2>" + esc(r.kind) + " report</h2>" + '<p class="x-meta">From ' + esc(whoBy(r)) + " (" + esc(r.byRole) + ") to the " + esc(r.to) + " · " + fmt(r.date) + "</p>" +
+              statCard(cells, false, "Farm summary from " + fmt(from)) + part("What went well", r.good) + part("Problems", r.problems) + part("What we need", r.needs) +
+              '<div class="x-sheet__btns x-sheet__btns--one"><button type="button" class="x-btn" onclick="AR.closeSheet()">Close</button></div>');
           },
           readAll: function () {
             notes().forEach(function (n) { READ[n.key] = true; });
