@@ -1120,6 +1120,25 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-acts legend { padding: 0; margin-bottom: 4px; font: var(--type-label); }
       .x-acts__opts { display: flex; flex-wrap: wrap; gap: 0 18px; }
       .x-acts .x-agree { font: var(--type-body); }
+      .x-actadd { display: flex; gap: 8px; }
+      .x-actadd input { flex: 1; min-width: 0; }
+      .x-actadd .x-btn { flex: none; padding: 0 16px; }
+      .x-actchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .x-actchip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--x-green-soft); color: var(--x-green-ink); font: var(--type-label); }
+      .x-actchip button { border: 0; background: none; color: inherit; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: 18px; line-height: 1; cursor: pointer; }
+      .x-agreebox { border-top: 1px solid var(--stroke-secondary); padding-top: 14px; margin-top: 4px; }
+      .x-agreebox .x-agree { align-items: flex-start; font: var(--type-body); line-height: 1.4; }
+      .x-agreebox .x-agree .x-check { flex: none; margin-top: 1px; }
+      .x-agreebox .x-agree span { padding-top: 2px; }
+      .x-ledger li { align-items: flex-start; }
+      .x-mv-out { color: var(--fill-system-red); }
+      .x-start b { display: block; font-size: 30px; line-height: 1.1; }
+      .x-track { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+      .x-track div { background: var(--x-green-soft); border-radius: 12px; padding: 10px 12px; }
+      .x-track b { display: block; font-size: 22px; }
+      .x-track span { font: var(--type-small); }
+      .x-track .is-left { background: var(--x-green); color: #fff; }
+      .x-track .is-low { background: var(--x-red-soft); color: var(--fill-system-red); }
     </style>
   </head>
   <body>
@@ -1386,9 +1405,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               { id: "t7", title: "Wash drinkers", cat: "Poultry", to: "Rudo Sibanda", due: "2026-11-09", time: "08:00", pri: "Normal", note: "Batch B-003", done: true, doneOn: "2026-11-09", by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" }
             ],
             income: [
-              { id: "i1", date: "2026-11-08", what: "Eggs, 300 trays to OK Supermarket", src: "Egg sale", amount: 1350 },
-              { id: "i2", date: "2026-11-05", what: "Weaner piglets, 6", src: "Animal sale", amount: 480 },
-              { id: "i3", date: "2026-11-03", what: "Maize from last season, 2 tonnes", src: "Crop sale", amount: 620 }
+              { id: "i1", date: "2026-11-08", what: "Eggs, 300 trays to OK Supermarket", src: "Egg sale", amount: 1350, sec: "Poultry", by: "Tendai Moyo", byRole: "Manager" },
+              { id: "i2", date: "2026-11-05", what: "Weaner piglets, 6", src: "Animal sale", amount: 480, sec: "Livestock", by: "Tapiwa Janhi", byRole: "Owner" },
+              { id: "i3", date: "2026-11-03", what: "Maize from last season, 2 tonnes", src: "Crop sale", amount: 620, sec: "Crops", by: "Tapiwa Janhi", byRole: "Owner" }
             ],
             expenses: [
               { id: "e1", date: "2026-11-09", cat: "Feed", what: "Broiler starter feed, 13 bags", amount: 520 },
@@ -1437,7 +1456,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             activity: [{ text: "Health: C-101 dipped", date: "2026-10-10" }],
             workers: [{ name: "Tapiwa Janhi", role: "Owner", user: "janhi", phone: "+263 77 123 4567" }, { name: "John", role: "Worker" }],
             tasks: [{ id: "t9", title: "Dip cattle", cat: "Livestock", time: "08:00", to: "John", due: "2026-11-09", pri: "High", note: "C-101", done: false, by: "Tapiwa Janhi", byRole: "Owner", added: "2026-11-08" }],
-            income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270 }],
+            income: [{ id: "i9", date: "2026-11-06", what: "Eggs, 60 trays", src: "Egg sale", amount: 270, sec: "Poultry" }],
             expenses: [{ id: "e9", date: "2026-11-03", cat: "Feed", what: "Layer mash, 5 bags", amount: 160 }],
             stock: [{ id: "s9", name: "Layer mash", type: "Feed", sec: "Poultry", qty: 8, unit: "bags", min: 4 }, { id: "s10", name: "Cattle dip", type: "Dip and spray", sec: "Livestock", qty: 2, unit: "litres", min: 1 }]
           }
@@ -1565,7 +1584,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function offOn(u, k) { var f = DATA[k]; return !!(f && f.workers.some(function (w) { return w.user === u && w.off; })); }
         var GENDERS = ["Male", "Female", "Prefer not to say"];
         var SHOW = { su: false, lp: false, np: false, iv: false };
-        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", cc: "ZW", ccTouched: false, country: "ZW", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false, acts: [] }, err: {} }; }
+        function blankSU() { return { v: { first: "", surname: "", email: "", phone: "", cc: "ZW", ccTouched: false, country: "ZW", farm: "", loc: "", user: "", pass: "", pass2: "", agree: false, acts: [], actin: "" }, err: {} }; }
         /* every country: ISO code, name, dial code. Built in, so it works offline */
         var COUNTRY_SRC = "AF|Afghanistan|93;AX|Åland Islands|358;AL|Albania|355;DZ|Algeria|213;AS|American Samoa|1 684;AD|Andorra|376;AO|Angola|244;AI|Anguilla|1 264;AQ|Antarctica|672;AG|Antigua and Barbuda|1 268;AR|Argentina|54;AM|Armenia|374;AW|Aruba|297;AU|Australia|61;AT|Austria|43;AZ|Azerbaijan|994;" +
           "BS|Bahamas|1 242;BH|Bahrain|973;BD|Bangladesh|880;BB|Barbados|1 246;BY|Belarus|375;BE|Belgium|32;BZ|Belize|501;BJ|Benin|229;BM|Bermuda|1 441;BT|Bhutan|975;BO|Bolivia|591;BA|Bosnia and Herzegovina|387;BW|Botswana|267;BR|Brazil|55;IO|British Indian Ocean Territory|246;VG|British Virgin Islands|1 284;BN|Brunei|673;BG|Bulgaria|359;BF|Burkina Faso|226;BI|Burundi|257;" +
@@ -1665,9 +1684,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         };
         function typesFor(sec) { return STOCK_TYPES[sec] || STOCK_TYPES.General; }
         function typeField(v, sec, cur) {
-          var opts = typesFor(sec);
-          if (v.type != null && opts.indexOf(v.type) < 0) delete v.type;
-          return { k: "type", label: "Type", opts: opts, def: opts.indexOf(cur) >= 0 ? cur : opts[0] };
+          var ph = { Poultry: "e.g. Feed, Layer mash", Livestock: "e.g. Dairy meal, Dip", Crops: "e.g. Fertiliser, Seed" }[sec] || "e.g. Feed, Fuel, Tools";
+          return { k: "type", label: "Type (write your own)", ph: ph, def: cur || "" };
         }
         var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         function thisMonth(d) { return String(d || "").slice(0, 7) === TODAY.slice(0, 7); }
@@ -1688,7 +1706,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         function secOf(s) { return s.sec || "General"; }
         function stockSecs() { return acts().concat(["General"]); }
         /* the section the user is inside (Poultry, Livestock or Crops tab), or null on Home and More */
-        function ctxSec() { var a = ACTS.filter(function (x) { return x[0] === S.tab; })[0]; return a && hasAct(a[2]) ? a[2] : null; }
+        function ctxSec() { var a = myActs().filter(function (x) { return x[0] === S.tab; })[0]; return a ? a[2] : null; }
         function hist(s) { return s.hist || (s.hist = []); }
         function moved(s, kind, n) { return hist(s).reduce(function (t, e) { return t + (e.kind === kind && days(e.date, TODAY) < n && e.date <= TODAY ? Number(e.qty) : 0); }, 0); }
         function daysLeft(s) { var use = moved(s, "Out", 14) / 14; return use > 0 ? Math.round(Number(s.qty) / use) : null; }
@@ -1724,8 +1742,30 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var ACT_NAMES = ACTS.map(function (a) { return a[2]; });
         function acts() { var a = F().acts; return a && a.length ? a : ACT_NAMES; }
         function hasAct(n) { return acts().indexOf(n) >= 0; }
-        function myActs() { return ACTS.filter(function (a) { return hasAct(a[2]); }); }
-        function tabList() { return [["home", "🏠", "Home"]].concat(myActs(), [["more", "☰", "More"]]); }
+        /* the owner types each activity. Poultry, Livestock and Crops get their own full screens; anything else gets a simple section */
+        function actName(t) {
+          t = String(t || "").trim().replace(/\s+/g, " ");
+          if (!t) return "";
+          var k = ACTS.filter(function (a) { return a[2].toLowerCase() === t.toLowerCase(); })[0];
+          return k ? k[2] : t.charAt(0).toUpperCase() + t.slice(1);
+        }
+        function actEmoji(n) {
+          var s = n.toLowerCase(), m = [[/fish|tilapia|pond/, "🐟"], [/bee|honey/, "🐝"], [/pig|piggery|pork/, "🐖"], [/goat|sheep/, "🐐"], [/cattle|cow|dairy|milk|beef/, "🐄"], [/rabbit/, "🐇"], [/egg/, "🥚"], [/chick|broiler|layer|duck|turkey|quail/, "🐔"],
+            [/tomato|vegetable|garden|horticulture|cabbage|onion/, "🥬"], [/fruit|orchard|citrus|banana|avocado/, "🍊"], [/maize|wheat|grain|soya|bean|tobacco|cotton/, "🌽"], [/mushroom/, "🍄"], [/tree|forest|timber|nursery|seedling/, "🌳"], [/feed|mill/, "🌾"]];
+          for (var i = 0; i < m.length; i++) if (m[i][0].test(s)) return m[i][1];
+          return "🧺";
+        }
+        function actId(n) { var k = ACTS.filter(function (a) { return a[2] === n; })[0]; return k ? k[0] : "a_" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+        function myActs() { return acts().map(function (n) { var k = ACTS.filter(function (a) { return a[2] === n; })[0]; return k || [actId(n), actEmoji(n), n]; }); }
+        function isSecView(n) { return myActs().some(function (a) { return a[0] === n; }); }
+        /* bottom tabs: up to 3 sections fit; with more, every section opens from Home */
+        function tabList() { var m = myActs(); return [["home", "🏠", "Home"]].concat(m.length <= 3 ? m : [], [["more", "☰", "More"]]); }
+        function cleanActs(list) { var out = []; (list || []).forEach(function (t) { var n = actName(t); if (n && out.map(function (x) { return x.toLowerCase(); }).indexOf(n.toLowerCase()) < 0) out.push(n); }); return out; }
+        function actBox(attr, list, inVal, addFn, delFn) {
+          return '<div class="x-actadd"><input ' + attr + ' type="text" value="' + esc(inVal || "") + '" placeholder="e.g. Poultry, Fish farming, Beekeeping" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + addFn + '}"><button type="button" class="x-btn" onclick="' + addFn + '">Add</button></div>' +
+            '<span class="x-meta">Type one activity, then tap Add. Add as many as your farm does.</span>' +
+            (list.length ? '<div class="x-actchips">' + list.map(function (n, i) { return '<span class="x-actchip"><span aria-hidden="true">' + (ACTS.filter(function (a) { return a[2] === n; }).map(function (a) { return a[1]; })[0] || actEmoji(n)) + "</span>" + esc(n) + '<button type="button" aria-label="Remove ' + esc(n) + '" onclick="' + delFn + "(" + i + ')">×</button></span>'; }).join("") + "</div>" : "");
+        }
         var REC = [["feeding", "Feeding"], ["health", "Vaccinations & vet visits"], ["illness", "Illness & treatment"], ["breeding", "Breeding"], ["sales", "Sales & movement"]];
         var STAGES = ["Planted", "Growing", "Flowering", "Ready", "Harvested"];
         function q(s) { return "'" + s + "'"; }
@@ -1804,12 +1844,21 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             next: my.filter(function (t) { return !t.done && t.due > TODAY && t.due <= end; }).sort(byDue)
           };
         }
+        function secRecs(sec) { var f = F(); f.secRecs = f.secRecs || {}; return f.secRecs[sec] || (f.secRecs[sec] = []); }
+        function secSales(sec) { return F().income.filter(function (r) { return r.sec === sec; }).sort(byDate); }
+        function saleList(sec) {
+          var rows = secSales(sec).slice(0, 6), own = S.role === "Owner";
+          return h2("Sales", '<span class="x-badge">' + secSales(sec).length + "</span>") + list(rows.map(function (r) {
+            return li(esc(r.what), (r.buyer ? "Sold to " + esc(r.buyer) + " · " : "") + fmt(r.date) + (r.by ? "" : ""), own ? usd(r.amount) : "", r);
+          }), "No sales yet. Tap Sale.");
+        }
         function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
         function secLine(sec) {
           var f = F();
           if (sec === "Poultry") return plural(birdsAlive(), "poultry alive", "poultry alive");
           if (sec === "Livestock") return plural(f.animals.length, "animal", "animals");
-          return plural(activeCrops().length, "active crop", "active crops");
+          if (sec === "Crops") return plural(activeCrops().length, "active crop", "active crops");
+          return plural(secRecs(sec).length, "record", "records");
         }
         function odRow(sec) {
           var od = secOverdue(sec);
@@ -1859,6 +1908,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           if (v.name === "batch") return (x = find(f.batches, v.id)) ? "Batch " + x.no : "Batch";
           if (v.name === "animal") return (x = find(f.animals, v.id)) ? "Animal " + x.tag : "Animal";
           if (v.name === "workers") return S.role === "Owner" ? "Team" : "Workers";
+          if (!TITLES[v.name] && isSecView(v.name)) return myActs().filter(function (a) { return a[0] === v.name; })[0][2];
           if (v.name === "stock") return (x = find(f.stock, v.id)) ? x.name : "Stock item";
           if ((v.name === "inventory" || v.name === "tasks") && ctxSec()) return ctxSec() + (v.name === "inventory" ? " stock" : " tasks");
           return TITLES[v.name] || "AgriRoot";
@@ -1897,7 +1947,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return statCard([[activeCrops().length, "Active crops"], [done, "Harvested"], [cr.length, "Need attention"]], false,
                 cr.length ? esc(cr.map(function (c) { return c.name; }).join(", ")) + ": pest report in the last 14 days or harvest due within 14 days" : "No pest reports in the last 14 days and no harvest due within 14 days") +
               odRow("Crops") + stockCard("Crops") +
-              secActions([["Harvest", "AR.quickHarvest()"], ["Use stock", "AR.quickStock('Crops')"]], "Crops") +
+              secActions([["Harvest", "AR.quickHarvest()"], ["Sale", "AR.quickSale('Crops')"], ["Use stock", "AR.quickStock('Crops')"]], "Crops") +
+              saleList("Crops") +
               '<button class="x-btn x-add" onclick="AR.addCrop()">+ Add crop</button>' +
               (f.crops.length ? f.crops.map(function (c) {
                 return '<button class="x-card" onclick="AR.go(\'crop\',' + q(c.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(cropName(c)) + "</span>" + stageBadge(c.stage) + '</span><span class="x-meta">' + esc(c.field) + " · " + c.size + " ha · Planted " + fmt(c.planted) + "</span>" + syncMark(c) + "</button>";
@@ -1916,6 +1967,18 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               delBtn("crop", c.id, "crop");
           },
 
+          section: function (v) {
+            var a = myActs().filter(function (x) { return x[0] === v.name; })[0]; if (!a) return gone();
+            var sec = a[2], recs = secRecs(sec), mon = recs.filter(function (r) { return thisMonth(r.date); }).length;
+            var low = F().stock.filter(function (s) { return secOf(s) === sec && isLow(s); }).length;
+            return statCard([[num(recs.length), "Records"], [num(mon), "This month"], [num(secSales(sec).length), "Sales"]], false, a[1] + " " + esc(sec) + (low ? " · " + low + " stock item" + (low === 1 ? "" : "s") + " low" : "")) +
+              odRow(sec) + stockCard(sec) +
+              secActions([["Add record", "AR.secRec(" + q(sec) + ")"], ["Sale", "AR.quickSale(" + q(sec) + ")"], ["Use stock", "AR.quickStock(" + q(sec) + ")"]], sec) +
+              h2("Records", '<span class="x-badge">' + recs.length + "</span>") +
+              list(recs.slice().sort(byDate).map(function (r) { return li(esc(r.text), "", fmt(r.date), r); }), "No records yet. Tap Add record.") +
+              saleList(sec);
+          },
+
           poultry: function () {
             var f = F();
             var deadAll = f.batches.reduce(function (t, b) { return t + sum(b.deaths, "n"); }, 0);
@@ -1923,7 +1986,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return statCard([[num(birdsAlive()), "Poultry alive"], [num(deathsMonth()), "Dead this month"], [num(deadAll), "Dead since start"], [num(sold), "Poultry sold"]], true,
                 plural(f.batches.length, "batch", "batches") + " · " + num(sum(f.batches, "start")) + " poultry started") +
               odRow("Poultry") + stockCard("Poultry") +
-              secActions([["Report death", "AR.quickDeath()"]].concat(S.role === "Owner" ? [["Sale", "AR.quickSale()"]] : [], [["Use stock", "AR.quickStock('Poultry')"]]), "Poultry") +
+              secActions([["Report death", "AR.quickDeath()"], ["Sale", "AR.quickSale('Poultry')"], ["Use stock", "AR.quickStock('Poultry')"]], "Poultry") +
+              saleList("Poultry") +
               '<button class="x-btn x-add" onclick="AR.addBatch()">+ Add batch</button>' +
               (f.batches.length ? f.batches.map(function (b) {
                 return '<button class="x-card" onclick="AR.go(\'batch\',' + q(b.id) + ')"><span class="x-card__top"><span class="x-card__title">' + esc(b.no) + '</span><span class="x-badge x-badge--green">' + esc(b.type) + '</span></span><span class="x-meta">' + esc(b.breed || "—") + " · <b>" + num(alive(b)) + "</b> poultry alive · " + weeks(b) + " weeks old</span>" + syncMark(b) + "</button>";
@@ -1953,7 +2017,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return statCard([[n("Cattle"), "Cattle"], [n("Goat"), "Goats"], [n("Pig"), "Pigs"], [sick.length, "Sick now"]], true,
                 plural(f.animals.length, "animal", "animals") + (sick.length ? " · Sick: " + esc(sick.map(function (a) { return a.tag; }).join(", ")) : "") + " · Sick means an illness record in the last 30 days") +
               odRow("Livestock") + stockCard("Livestock") +
-              secActions([["Add record", "AR.quickAnimalRec()"], ["Use stock", "AR.quickStock('Livestock')"]], "Livestock") +
+              secActions([["Add record", "AR.quickAnimalRec()"], ["Sale", "AR.quickSale('Livestock')"], ["Use stock", "AR.quickStock('Livestock')"]], "Livestock") +
+              saleList("Livestock") +
               '<div class="x-row"><button class="x-btn x-add" onclick="AR.addAnimal()">+ Add animal</button></div>' +
               '<div class="x-chips" role="group" aria-label="Filter by type">' + ["All", "Cattle", "Goat", "Pig"].map(function (x) {
                 return '<button class="x-chipbtn' + (x === t ? " is-on" : "") + '" aria-pressed="' + (x === t) + '" onclick="AR.aType(' + q(x) + ')">' + x + "</button>";
@@ -2103,20 +2168,34 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           stock: function (v) {
             var s = find(F().stock, v.id); if (!s) return gone();
             var ed = canEdit(), bad = isLow(s), d = daysLeft(s);
-            var rows = hist(s).slice().reverse().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-            return '<div class="x-card"><div class="x-card__top"><span class="x-meta">' + esc(secOf(s)) + " · " + esc(s.type) + "</span>" + (bad ? '<span class="x-badge x-badge--red">Low stock</span>' : '<span class="x-badge x-badge--green">In stock</span>') + "</div>" +
-              '<span class="x-big' + (bad ? " x-late" : "") + '">' + qtyTxt(s.qty, s.unit) + '</span><span class="x-meta">left · Minimum ' + qtyTxt(s.min, s.unit) + "</span>" + stockBar(s) + syncMark(s) + "</div>" +
-              statCard([[num(moved(s, "Out", 7)), "Used this week (" + esc(s.unit) + ")"], [num(moved(s, "In", 7)), "Added this week (" + esc(s.unit) + ")"], [d === null ? "—" : num(d), d === null ? "Not used lately" : "About " + (d === 1 ? "day" : "days") + " left"]]) +
+            var all = hist(s).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+            var first = all[0] && all[0].kind === "In" && (all[0].note === "Starting amount" || all.indexOf(all[0]) === 0) ? all[0] : null;
+            var moves = first ? all.slice(1) : all;
+            var inn = moves.filter(function (e) { return e.kind === "In"; }).reduce(function (t, e) { return t + Number(e.qty); }, 0);
+            var out = moves.filter(function (e) { return e.kind === "Out"; }).reduce(function (t, e) { return t + Number(e.qty); }, 0);
+            var start = first ? Number(first.qty) : Math.round((Number(s.qty) - inn + out) * 100) / 100;
+            function who(e) { var n = e.byRole === "Owner" && S.role !== "Owner" ? "Owner" : (e.by || "—"); return n + (e.byRole && n !== "Owner" ? " (" + e.byRole + ")" : ""); }
+            var bal = start, rows = moves.map(function (e) {
+              bal = Math.round((bal + (e.kind === "In" ? 1 : -1) * Number(e.qty)) * 100) / 100;
+              return '<li><div class="x-list__main"><span class="' + (e.kind === "In" ? "x-mv-in" : "x-mv-out") + '"><b>' + (e.kind === "In" ? "+" : "−") + qtyTxt(e.qty, s.unit) + "</b> " + (e.kind === "In" ? "added" : "used") + "</span>" +
+                '<span class="x-meta">' + fmt(e.date) + " · " + esc(who(e)) + (e.note ? " · " + esc(e.note) : "") + "</span></div>" +
+                '<span class="x-list__side">' + qtyTxt(bal, s.unit) + "<br><small>left</small></span></li>";
+            });
+            return '<div class="x-card x-start"><span class="x-meta">' + esc(secOf(s)) + " · " + esc(s.type) + '</span><span class="x-card__title">1. Started with</span><b>' + qtyTxt(start, s.unit) + "</b>" +
+              '<span class="x-meta">' + (first ? fmt(first.date) + " · " + esc(who(first)) + (first.note && first.note !== "Starting amount" ? " · " + esc(first.note) : "") : "Amount when this item was first added") + "</span></div>" +
               '<div class="x-row">' + (ed ? '<button class="x-btn" onclick="AR.stockIn(' + q(s.id) + ')">Add stock</button>' : "") +
               '<button class="x-btn' + (ed ? " x-btn--ghost" : "") + '" onclick="AR.stockOut(' + q(s.id) + ')">Use stock</button>' +
               (ed ? '<button class="x-btn x-btn--ghost" onclick="AR.editItem(' + q(s.id) + ')">Edit</button>' : "") + "</div>" +
-              h2("Movement", '<span class="x-badge">' + rows.length + "</span>") +
-              list(rows.map(function (e) {
-                var who = e.byRole === "Owner" && S.role !== "Owner" ? "Owner" : shortName(e.by || "—");
-                var line = (e.kind === "In" ? "+ " : "− ") + qtyTxt(e.qty, s.unit) + " · " + esc(who) + (e.note ? " · " + esc(e.note) : "") + " · " + dShort(e.date);
-                return '<li><div class="x-list__main"><span class="' + (e.kind === "In" ? "x-mv-in" : "") + '">' + line + "</span></div></li>";
-              }), "No movement yet.") +
-              '<p class="x-note">Days left is the amount left divided by the average used each day over the last 14 days.</p>';
+              h2("2. Movement", '<span class="x-badge">' + moves.length + "</span>") +
+              (rows.length ? '<ul class="x-list x-ledger">' + rows.join("") + "</ul>" : '<p class="x-empty">Nothing used or added yet.</p>') +
+              h2("3. Tracker") +
+              '<div class="x-card"><div class="x-track">' +
+              "<div><b>" + qtyTxt(start, s.unit) + "</b><span>Started with</span></div>" +
+              "<div><b>" + qtyTxt(out, s.unit) + "</b><span>Used so far</span></div>" +
+              "<div><b>" + qtyTxt(inn, s.unit) + "</b><span>Added since start</span></div>" +
+              '<div class="' + (bad ? "is-low" : "is-left") + '"><b>' + qtyTxt(s.qty, s.unit) + "</b><span>Left now" + (bad ? " · Low stock" : "") + "</span></div></div>" +
+              stockBar(s) + '<span class="x-meta">Minimum ' + qtyTxt(s.min, s.unit) + " · " + esc(useLine(s)) + "</span></div>" +
+              '<p class="x-note">Left now = Started with − Used so far + Added since start. Days left uses the average used each day over the last 14 days.</p>';
           },
 
           tasks: function () {
@@ -2278,9 +2357,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           var farm = suIn("farm", "Farm name", { ph: "e.g. Chipo's Farm" }) +
             '<div class="x-field"><label for="su-country">Country</label><select id="su-country" data-su="country" onchange="AR.suCountry(this.value)"' + suBad("country") + ">" + countryOpts(v.country) + "</select>" + suErr("country") + "</div>" +
             suIn("loc", "Town or area", { ph: "e.g. Ruwa, Mashonaland East" }) +
-            '<fieldset class="x-field x-acts"><legend>What does your farm do?</legend><div class="x-acts__opts">' + ACTS.map(function (a) {
-              return '<label class="x-agree"><input type="checkbox" class="x-check" data-act value="' + a[2] + '"' + (v.acts.indexOf(a[2]) >= 0 ? " checked" : "") + suBad("acts") + "><span aria-hidden=\"true\">" + a[1] + "</span> " + a[2] + "</label>";
-            }).join("") + "</div>" + suErr("acts") + "</fieldset>";
+            '<div class="x-field x-acts"><label for="su-actin">What does your farm do?</label>' + actBox('id="su-actin" data-su="actin"' + suBad("acts"), v.acts, v.actin, "AR.suActAdd()", "AR.suActDel") + suErr("acts") + "</div>";
           var phone = '<div class="x-field"><label for="su-phone">Phone number</label><div class="x-tel">' + ccBox('id="su-cc" data-su="cc"', v.cc) +
             '<input id="su-phone" data-su="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="' + esc(v.phone) + '" placeholder="77 123 4567"' + suBad("phone") + "></div>" + suErr("phone") + "</div>";
           return '<div class="x-login x-login--photo">' + band("Create farm", "For farm owners. Managers and workers get their account from the owner.") + '<div class="x-sheetcard">' +
@@ -2292,7 +2369,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             suIn("user", "Username", { ac: "username", nocap: true, ph: "e.g. chipo" }) +
             suIn("pass", "Password", { pw: true, ac: "new-password", help: "At least 6 characters." }) +
             suIn("pass2", "Confirm password", { pw: true, ac: "new-password" }) +
-            '<div class="x-field"><label class="x-agree"><input type="checkbox" class="x-check" id="su-agree" data-su="agree"' + (v.agree ? " checked" : "") + suBad("agree") + ">I agree to keep farm data private</label>" + suErr("agree") + "</div>" +
+            '<div class="x-field x-agreebox"><label class="x-agree"><input type="checkbox" class="x-check" id="su-agree" data-su="agree"' + (v.agree ? " checked" : "") + suBad("agree") + "><span>I agree to keep farm data private</span></label>" + suErr("agree") + "</div>" +
             '<button type="button" class="x-btn x-btn--wide" onclick="AR.signup()">Create farm</button></div>' +
             '<button type="button" class="x-linkbtn" onclick="AR.screen(\'login\')">Already have an account? Log in</button></div></div>';
         }
@@ -2344,8 +2421,6 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function readSU() {
           document.querySelectorAll("#app [data-su]").forEach(function (el) { SU.v[el.getAttribute("data-su")] = el.type === "checkbox" ? el.checked : el.value; });
-          var ab = document.querySelectorAll("#app [data-act]");
-          if (ab.length) SU.v.acts = Array.prototype.filter.call(ab, function (el) { return el.checked; }).map(function (el) { return el.value; });
         }
         function checkSU() {
           var v = SU.v, e = {}, x;
@@ -2357,7 +2432,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           else if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === v.farm.trim().toLowerCase(); })) e.farm = "This farm already exists. Ask its owner to add you";
           if (!v.country || !CC[v.country]) e.country = "Choose your country";
           if (!v.loc.trim()) e.loc = "Enter your farm location";
-          if (!v.acts || !v.acts.length) e.acts = "Pick at least one";
+          if (String(v.actin || "").trim()) { v.acts = cleanActs(v.acts.concat(String(v.actin).split(","))); v.actin = ""; }
+          if (!v.acts || !v.acts.length) e.acts = "Type at least one activity and tap Add";
           if (!v.user.trim()) e.user = "Choose a username";
           else if (/\s/.test(v.user.trim())) e.user = "No spaces in the username";
           else if (findAcct(v.user)) e.user = "This username is taken";
@@ -2386,7 +2462,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return;
           }
           var old = document.getElementById("xb"), top = keep && old ? old.scrollTop : 0;
-          app.innerHTML = bar(S.view) + (S.pick ? '<div class="x-scrim x-scrim--clear" onclick="AR.pick(false)"></div>' : "") + '<main class="x-body' + (S.view.name === "home" ? " x-body--home" : "") + '" id="xb">' + SCREENS[S.view.name](S.view) + "</main>" + tabs();
+          app.innerHTML = bar(S.view) + (S.pick ? '<div class="x-scrim x-scrim--clear" onclick="AR.pick(false)"></div>' : "") + '<main class="x-body' + (S.view.name === "home" ? " x-body--home" : "") + '" id="xb">' + (SCREENS[S.view.name] || (isSecView(S.view.name) ? SCREENS.section : SCREENS.home))(S.view) + "</main>" + tabs();
           document.getElementById("xb").scrollTop = top;
           if (S.view.name === "search" && !keep) { var i = document.getElementById("q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
         }
@@ -2401,9 +2477,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           }
           if (f.type === "note") return '<p class="x-meta">' + esc(f.label) + "</p>";
           var v = SHEET.v[f.k]; if (v == null) v = f.def != null ? f.def : "";
-          if (f.type === "acts") return '<fieldset class="x-field x-acts"><legend>' + esc(f.label) + '</legend><div class="x-acts__opts">' + ACTS.map(function (a) {
-            return '<label class="x-agree"><input type="checkbox" class="x-check" data-sact="' + f.k + '" value="' + a[2] + '"' + ((v || []).indexOf(a[2]) >= 0 ? " checked" : "") + '><span aria-hidden="true">' + a[1] + "</span> " + a[2] + "</label>";
-          }).join("") + '</div><span class="x-meta">Tick at least one.</span></fieldset>';
+          if (f.type === "acts") { SHEET.v[f.k] = v || []; return '<div class="x-field x-acts"><label for="sf-' + f.k + '">' + esc(f.label) + "</label>" + actBox('id="sf-' + f.k + '" name="' + f.k + '_in"', SHEET.v[f.k], SHEET.v[f.k + "_in"], "AR.sActAdd(" + q(f.k) + ")", "AR.sActDel") + "</div>"; }
           if (f.type === "country") return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '">' + countryOpts(v) + "</select></label>";
           if (f.opts) return '<label class="x-field">' + esc(f.label) + '<select name="' + f.k + '"' + (f.re ? ' onchange="AR.reSheet()"' : "") + ">" + f.opts.map(function (o) { return "<option" + (String(o) === String(v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>";
           return '<label class="x-field">' + esc(f.label) + '<input name="' + f.k + '" type="' + (f.type || "text") + '"' + (f.type === "number" ? ' inputmode="decimal" min="0" step="any"' : "") + ' value="' + esc(v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + "></label>";
@@ -2422,9 +2496,6 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         }
         function readSheet() {
           document.querySelectorAll("#sh [name]").forEach(function (el) { SHEET.v[el.name] = el.value; });
-          var g = {};
-          document.querySelectorAll("#sh [data-sact]").forEach(function (el) { var k = el.getAttribute("data-sact"); g[k] = g[k] || []; if (el.checked) g[k].push(el.value); });
-          Object.keys(g).forEach(function (k) { SHEET.v[k] = g[k]; });
         }
 
         function ask(title, html) { SHEET = { title: title, html: html }; drawSheet(); }
@@ -2505,7 +2576,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return;
             }
             var v = SU.v, key = nid("farm");
-            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), country: CC[v.country].name, acts: ACT_NAMES.filter(function (n) { return v.acts.indexOf(n) >= 0; }), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
+            DATA[key] = { name: v.farm.trim(), location: v.loc.trim(), country: CC[v.country].name, acts: cleanActs(v.acts), backup: "not yet", crops: [], batches: [], animals: [], reminders: [], activity: [], workers: [], tasks: [], income: [], expenses: [], stock: [] };
             var a = { user: v.user.trim(), pass: v.pass, first: v.first.trim(), surname: v.surname.trim(), role: "Owner", age: "", gender: "", email: v.email.trim(), phone: phoneJoin(v.cc, v.phone), nid: "", farm: key };
             ACCOUNTS.push(a);
             MEMBERS.push({ user: a.user, farm: key, role: "Owner" });
@@ -2586,12 +2657,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             if (!SAVED.user) { toast("No login is saved on this phone"); return; }
             SAVED.user = null; SAVED.fp = false; render(true); toast("Saved login forgotten");
           },
-          tab: function (t) { S.tab = t; S.stack = []; S.view = { name: t }; render(); },
+          tab: function (t) { S.tab = t; S.stack = tabList().some(function (x) { return x[0] === t; }) ? [] : [{ name: "home" }]; S.view = { name: t }; render(); },
           go: function (name, id) {
             if (S.view.name === name && S.view.id === id) return;
             S.stack.push(S.view); S.view = { name: name, id: id }; render();
           },
-          back: function () { S.view = S.stack.pop() || { name: S.tab }; render(); },
+          back: function () { S.view = S.stack.pop() || { name: S.tab }; if (tabList().some(function (t) { return t[0] === S.view.name; })) S.tab = S.view.name; render(); },
           farm: function (k) {
             S.pick = false;
             if (myFarms().indexOf(k) < 0 || k === S.farm) { render(true); var fb = document.querySelector(".x-farmbtn"); if (fb) fb.focus({ preventScroll: true }); return; }
@@ -2621,9 +2692,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 { k: "loc", label: "Town or area", req: true, ph: "e.g. Ruwa, Mashonaland East" },
                 { k: "acts", label: "What does your farm do?", type: "acts", def: [] }];
             }, function (v) {
-              var name = v.name.trim(), picked = ACT_NAMES.filter(function (n) { return (v.acts || []).indexOf(n) >= 0; });
+              var name = v.name.trim(), picked = cleanActs((v.acts || []).concat(String(v.acts_in || "").split(",")));
               if (!v.country || !CC[v.country]) return "Choose your country";
-              if (!picked.length) return "Pick at least one";
+              if (!picked.length) return "Type at least one activity and tap Add";
               if (Object.keys(DATA).some(function (k) { return DATA[k].name.toLowerCase() === name.toLowerCase(); })) return "A farm with this name already exists";
               /* a new empty farm, owned by the same account: no new login */
               var key = nid("farm");
@@ -2730,7 +2801,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               return [{ k: "name", label: "Item name", req: true, ph: "e.g. Grower pellets" }, lock ? { type: "note", label: "Section: " + lock } : { k: "sec", label: "Section", opts: stockSecs(), def: defSec, re: true }, typeField(v, sec), { k: "qty", label: "Quantity", type: "number", req: true }, { k: "unit", label: "Unit", req: true, def: "bags", ph: "e.g. bags, litres, units" }, { k: "min", label: "Minimum level", type: "number", req: true }];
             }, function (v) {
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
-              var s = mark({ id: nid("s"), name: v.name.trim(), type: v.type, sec: lock || v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
+              var s = mark({ id: nid("s"), name: v.name.trim(), type: String(v.type || "").trim() || "Other", sec: lock || v.sec, qty: n, unit: v.unit.trim(), min: m, hist: [] });
               if (n > 0) s.hist.push({ date: TODAY, kind: "In", qty: n, by: S.user, byRole: S.role, note: "Starting amount" });
               F().stock.push(s); log("Stock item added: " + s.name + ", " + qtyTxt(n, s.unit));
             });
@@ -2745,7 +2816,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               var n = Number(v.qty), m = Number(v.min); if (!(n >= 0) || !(m >= 0)) return "Enter numbers of 0 or more";
               var diff = Math.round((n - Number(s.qty)) * 100) / 100;
               if (diff) hist(s).push({ date: TODAY, kind: diff > 0 ? "In" : "Out", qty: Math.abs(diff), by: S.user, byRole: S.role, note: "Count corrected" });
-              s.name = v.name.trim(); if (!lock && v.sec) s.sec = v.sec; s.type = v.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
+              s.name = v.name.trim(); if (!lock && v.sec) s.sec = v.sec; s.type = String(v.type || "").trim() || s.type; s.qty = n; s.unit = v.unit.trim(); s.min = m;
               if (!S.online && !s._p) { s._p = true; PEND.push(s); }
               log("Stock item changed: " + s.name);
             });
@@ -3007,8 +3078,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             sheet("Farm activities", function () {
               return [{ k: "acts", label: "What does " + f.name + " do?", type: "acts", def: acts().slice() }];
             }, function (v) {
-              var picked = ACT_NAMES.filter(function (n) { return (v.acts || []).indexOf(n) >= 0; });
-              if (!picked.length) return "Pick at least one";
+              var picked = cleanActs((v.acts || []).concat(String(v.acts_in || "").split(",")));
+              if (!picked.length) return "Type at least one activity and tap Add";
               f.acts = picked;
               if (!tabList().some(function (t) { return t[0] === S.tab; })) { S.tab = "home"; S.view = { name: "home" }; S.stack = []; }
               log("Farm activities: " + picked.join(", "));
@@ -3038,24 +3109,53 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           },
 
           /* quick actions */
-          quickSale: function () {
-            var f = F(), kinds = (f.batches.length ? ["Poultry from a batch"] : []).concat(INC_SRC);
-            sheet("Record a sale", function (v) {
-              var k = v.kind || kinds[0], base = [{ k: "kind", label: "What was sold", opts: kinds, re: true }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }];
-              if (k === "Poultry from a batch") return base.concat([{ k: "b", label: "Batch", opts: f.batches.map(function (b) { return b.no; }) }, { k: "n", label: "Number of poultry", type: "number", req: true }, { k: "price", label: "Total price (USD)", type: "number", req: true }]);
-              return base.concat([{ k: "what", label: "Details", req: true, ph: "e.g. Tomatoes, 40 crates" }, { k: "amount", label: "Amount (USD)", type: "number", req: true }]);
+          suActAdd: function () {
+            readSU(); var t = String(SU.v.actin || "").trim();
+            if (!t) { toast("Type an activity first"); return; }
+            SU.v.acts = cleanActs(SU.v.acts.concat(t.split(","))); SU.v.actin = ""; delete SU.err.acts;
+            render(true); var el = document.getElementById("su-actin"); if (el) el.focus({ preventScroll: true });
+          },
+          suActDel: function (i) { readSU(); SU.v.acts.splice(i, 1); render(true); },
+          sActAdd: function (k) {
+            readSheet(); var t = String(SHEET.v[k + "_in"] || "").trim();
+            if (!t) { toast("Type an activity first"); return; }
+            SHEET.v[k] = cleanActs((SHEET.v[k] || []).concat(t.split(","))); SHEET.v[k + "_in"] = "";
+            drawSheet(); var el = document.getElementById("sf-" + k); if (el) el.focus({ preventScroll: true });
+          },
+          sActDel: function (i) { readSheet(); var k = "acts"; SHEET.v[k].splice(i, 1); drawSheet(); },
+          quickSale: function (sec) {
+            sec = sec || ctxSec() || "General";
+            var f = F(), poul = sec === "Poultry" && f.batches.length;
+            var kinds = poul ? ["Poultry from a batch", "Eggs", "Something else"] : null;
+            var ph = { Poultry: "e.g. Eggs, 30 trays", Livestock: "e.g. 2 goats, G-008 and G-011", Crops: "e.g. Tomatoes, 40 crates" }[sec] || "e.g. What you sold and how many";
+            sheet("Record a sale" + (sec !== "General" ? ": " + sec : ""), function (v) {
+              var k = kinds ? v.kind || kinds[0] : "", base = kinds ? [{ k: "kind", label: "What was sold", opts: kinds, re: true }] : [];
+              var end = [{ k: "amount", label: "Money received (USD)", type: "number", req: true }, { k: "buyer", label: "Sold to (optional)", ph: "e.g. OK Supermarket" }, { k: "date", label: "Date", type: "date", def: TODAY, req: true }];
+              if (k === "Poultry from a batch") return base.concat([{ k: "b", label: "Batch", opts: f.batches.map(function (b) { return b.no; }) }, { k: "n", label: "Number of poultry", type: "number", req: true }], end);
+              return base.concat([{ k: "what", label: kinds ? "Details" : "What was sold", req: true, ph: k === "Eggs" ? "e.g. 30 trays" : ph }], end);
             }, function (v) {
-              var k = v.kind || kinds[0];
+              var k = kinds ? v.kind || kinds[0] : "", a = Number(v.amount), buyer = String(v.buyer || "").trim();
+              if (!(a > 0)) return "Enter the money received, above 0";
               if (k === "Poultry from a batch") {
-                var b = f.batches.filter(function (x) { return x.no === (v.b || f.batches[0].no); })[0], n = Math.round(Number(v.n)), p = Number(v.price);
+                var b = f.batches.filter(function (x) { return x.no === (v.b || f.batches[0].no); })[0], n = Math.round(Number(v.n));
                 if (!(n > 0) || n > alive(b)) return "Enter 1 to " + alive(b) + " poultry";
-                if (!(p > 0)) return "Enter a price above 0";
-                b.sales.unshift(mark({ date: v.date, n: n, price: p })); log("Sale: " + n + " poultry from " + b.no);
-                return;
+                b.sales.unshift(mark({ date: v.date, n: n, price: a, buyer: buyer })); log("Sale: " + n + " poultry from " + b.no);
+                return { msg: "Sale recorded" };
               }
-              var a = Number(v.amount); if (!(a > 0)) return "Enter an amount above 0";
-              f.income.unshift(mark({ id: nid("i"), date: v.date, what: v.what.trim(), src: k, amount: a }));
-              log("Sale: " + v.what.trim() + ", " + usd(a));
+              var what = String(v.what || "").trim(); if (!what) return "Say what was sold";
+              if (k === "Eggs") what = "Eggs, " + what;
+              var src = k === "Eggs" ? "Egg sale" : { Livestock: "Animal sale", Crops: "Crop sale", Poultry: "Poultry sale" }[sec] || sec + " sale";
+              f.income.unshift(mark({ id: nid("i"), date: v.date, what: what, src: src, amount: a, sec: sec, buyer: buyer }));
+              log("Sale: " + what);
+              return { msg: "Sale recorded" };
+            });
+          },
+          secRec: function (sec) {
+            sheet("Add record: " + sec, function () {
+              return [{ k: "date", label: "Date", type: "date", def: TODAY, req: true }, { k: "text", label: "What happened", req: true, ph: "e.g. Fed the fish, 2 bags" }];
+            }, function (v) {
+              var t = String(v.text || "").trim(); if (!t) return "Say what happened";
+              secRecs(sec).unshift(mark({ date: v.date, text: t })); log(sec + ": " + t);
             });
           },
           quickHarvest: function () {
@@ -3120,7 +3220,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           /* a notification opens its own section's list, whatever tab the user is on; General goes to More */
           noteOpen: function (name, sec, fl) {
             if (name === "tasks" && !canEdit()) { AR.myTasks(); return; }
-            var a = ACTS.filter(function (x) { return x[2] === sec && hasAct(sec); })[0], tab = a ? a[0] : "more";
+            var a = myActs().filter(function (x) { return x[2] === sec; })[0], tab = a ? a[0] : "more";
             if (name === "tasks") { S.taskF = fl || "All"; if (!a) S.taskSec = "All sections"; }
             S.tab = tab; S.stack = [{ name: tab }]; S.view = { name: name }; render();
           },
