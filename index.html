@@ -1127,9 +1127,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-actchip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--x-green-soft); color: var(--x-green-ink); font: var(--type-label); }
       .x-actchip button { border: 0; background: none; color: inherit; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: 18px; line-height: 1; cursor: pointer; }
       .x-agreebox { border-top: 1px solid var(--stroke-secondary); padding-top: 14px; margin-top: 4px; }
-      .x-agreebox .x-agree { align-items: flex-start; font: var(--type-body); line-height: 1.4; }
-      .x-agreebox .x-agree .x-check { flex: none; margin-top: 1px; }
-      .x-agreebox .x-agree span { padding-top: 2px; }
+      .x-agreebox .x-agree { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font: var(--type-body); line-height: 1.4; }
+      .x-agreebox .x-agree span { order: -1; display: block; width: 100%; white-space: nowrap; text-align: left; }
+      .x-agreebox .x-agree .x-check { flex: none; margin: 0; }
       .x-ledger li { align-items: flex-start; }
       .x-mv-out { color: var(--fill-system-red); }
       .x-start b { display: block; font-size: 30px; line-height: 1.1; }
